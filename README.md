@@ -18,7 +18,7 @@ python3 -B verify.py --tables ../rwp-tables
 python3 -B -m unittest discover -s tests
 ```
 
-The small example uses synthetic numbers. The verifier checks the file manifest and recomputes results from **released aggregates**. It reconstructs the numerical rows for main Tables II–XI and 55 numbered entries across two supplementary editions in English and Chinese. The editions overlap. The export directory must be new. Run `python3 -B verify.py` without `--tables` for a read-only check.
+The small example uses synthetic numbers. The verifier checks the file manifest and recomputes results from **released aggregates**. It reconstructs the numerical rows for main Tables II–XI and selected supplementary Tables S2–S28 in both languages. Another 51 entries refer to the full supplement, with overlap between editions. Individual cases in selected Table S1 are excluded. The export directory must be new. Run `python3 -B verify.py` without `--tables` for a read-only check.
 
 ## Rebuild a model result
 

@@ -1,4 +1,4 @@
-"""Independently rescore Tables II–IV from a local text or compact run. Requires NumPy only."""
+"""Independently rescore Tables II–IV and paired controls S3–S4 from a local text or compact run. Requires NumPy only."""
 
 import argparse
 import csv
@@ -8,16 +8,23 @@ from pathlib import Path
 for name in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ[name] = "1"
 import numpy as np
-from checks import claims
-from checks.paired import paired, joint, holm
+
+from checks import agreement, claims
+from checks.paired import holm, joint, paired
 from workspace import read
 
 
-def predictions(work, stage, key):
+def predictions(work, stage, key, return_scores=False):
     path = work / "base/results" / stage / "test" / (key + ".npz")
     with np.load(path, allow_pickle=False) as data:
-        pred = dict(zip(data["methods"].tolist(), data["scores"].argmax(axis=-1)))
-        return data["y"], data["group"], data["ids"], pred
+        logits = data["scores"]
+        names = data["methods"].tolist()
+        assert (
+            len(set(names)) == len(names) == len(logits) and np.isfinite(logits).all()
+        )
+        pred = dict(zip(names, logits.argmax(axis=-1)))
+        record = (data["y"], data["group"], data["ids"], pred)
+        return (*record, dict(zip(names, logits))) if return_scores else record
 
 
 def stats(y, prediction, n):
@@ -26,7 +33,14 @@ def stats(y, prediction, n):
 
 
 def collect(work, with_mosei, trained):
-    output = {"II": [], "III": [], "IV": []}
+    output = {
+        "II": [],
+        "III": [],
+        "IV": [],
+        "paired": [],
+        "fusion_raw": [],
+        "fusion_delta": [],
+    }
     datasets = ["sst", "mosi", "simt", "sims"] + (["mosei"] if with_mosei else [])
     for ds in datasets:
         source = "sims" if ds == "simt" else ds
@@ -40,8 +54,13 @@ def collect(work, with_mosei, trained):
         stage = "replication" if ds == "mosei" else "native_base"
         for n in (2, 3):
             task = ds + str(n)
-            y, g, i, p = predictions(work, stage, task)
+            y, g, i, p, scores = predictions(work, stage, task, return_scores=True)
             assert len(y) == len(g) == len(i) == len(np.unique(i))
+            for kind, items in zip(
+                ("paired", "fusion_raw", "fusion_delta"),
+                agreement.readout(task, y, g, scores),
+            ):
+                output[kind].extend(items)
             row[f"n{n}"] = len(y)
             for c, v in enumerate(np.bincount(y, minlength=n)):
                 row[f"c{n}_{c}"] = int(v)
@@ -87,8 +106,9 @@ def collect(work, with_mosei, trained):
     return output
 
 
-def compare(output):
+def compare(output, strict=False):
     high = 0
+    mae_high = 0
     total = 0
     split = read(claims.REF / "text/splits.json")
     for name, rows in output.items():
@@ -101,6 +121,13 @@ def compare(output):
                 saved["agreement_pct"] = claims.one(
                     "text/teacher_agreement", task=ds, inputs="T"
                 )["agreement_pct"]
+            elif name in ("paired", "fusion_raw", "fusion_delta"):
+                field = {
+                    "paired": "mode",
+                    "fusion_raw": "condition",
+                    "fusion_delta": "contrast",
+                }[name]
+                saved = claims.one("support/" + name, task=ds, **{field: r[field]})
             else:
                 key = "extension_pairs" if ds.startswith("mosei") else "primary"
                 saved = claims.one("text/" + key, dataset=ds, comparison="TAV-T")
@@ -110,11 +137,24 @@ def compare(output):
                         raise ValueError((name, ds, k, value, saved[k]))
                 else:
                     error = abs(float(value) - float(saved[k]))
-                    if not np.isfinite(error) or error > 1e-7:
+                    if name == "paired" and k == "mae":
+                        # S3 MAE uses continuous FP32 label scores, before argmax.
+                        # Require the displayed value as well as an absolute bound.
+                        within = (
+                            error <= (1e-7 if strict else 1e-6)
+                            and f"{float(value):.3f}" == f"{float(saved[k]):.3f}"
+                        )
+                        mae_high = max(mae_high, error)
+                    else:
+                        within = error <= 1e-7
+                        high = max(high, error)
+                    if not np.isfinite(error) or not within:
                         raise ValueError((name, ds, k, value, saved[k]))
-                    high = max(high, error)
                 total += 1
-    print(f"Compared {total} fields. Maximum absolute discrepancy {high:.3g}.")
+    print(f"Compared {total} fields. Maximum absolute differences by field type")
+    print(
+        f"S3 score MAE {mae_high:.5g} (all displayed values match), other fields {high:.5g}."
+    )
 
 
 def main():
@@ -132,6 +172,11 @@ def main():
     )
     parser.add_argument(
         "--out", type=Path, help="Write the reconstructed numbers before comparing"
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Use 1e-7 instead of 1e-6 for S3's FP32 score MAE. Both modes also check three-decimal agreement.",
     )
     args = parser.parse_args()
     if not __debug__:
@@ -151,7 +196,7 @@ def main():
     for name, rows in output.items():
         print(name, len(rows), "rows")
     print("MOSEI included:", args.mosei, "Gradient baselines included:", args.trained)
-    compare(output)
+    compare(output, strict=args.strict)
 
 
 if __name__ == "__main__":

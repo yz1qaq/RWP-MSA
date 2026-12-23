@@ -71,7 +71,12 @@ class Scores(unittest.TestCase):
 
     def test_table_ids_and_real_rows(self):
         ids = w.read(w.SOURCE / "protocol/table_ids.json")
-        self.assertEqual(len(ids), 65)
+        self.assertEqual(len(ids), 88)
+        self.assertEqual(
+            {value for tag, value in ids.items() if tag.startswith("selected/")},
+            {f"S{n}" for n in range(2, 29)},
+        )
+        self.assertEqual(sum(k.startswith("full/") for k in ids), 51)
         for lang in ("en", "zh"):
             got = tables.collect(lang)
             self.assertEqual(

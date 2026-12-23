@@ -1,4 +1,4 @@
-"""Audit the reference release and optionally a local reproduction. Python 3.9+."""
+"""Audit the reference release and optionally a local reproduction. Python 3.10+."""
 
 import argparse
 import hashlib

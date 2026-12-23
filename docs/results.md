@@ -10,7 +10,7 @@ python3 -B verify.py --tables ../rwp-tables
 
 The exporter writes `claims.json` and numbered CSV bodies under `en/` and `zh/`. Use `main/` for the article and `selected/` or `full/` for the corresponding supplementary edition. Read the cells in the order shown in the article. The export preserves display rounding, intervals and occasional mathematical markup. Row counts for Table VIII differ because its two panels are stacked in English and joined in Chinese. Use the headered CSVs under [reference](../reference) for unrounded analysis.
 
-The [numbering map](../protocol/table_ids.json) contains 65 entries per language. Ten correspond to numerical main tables. The rest are 15 entries in the selected edition and 40 in the full edition. Some present the same evidence under different numbers. Table I is conceptual. Unmapped historical tables, hand-authored figures, manuscript sources, review notes and individual case records are outside the exporter. There is no claim that all 167 tables in the long working supplement have public reconstruction scripts.
+The [numbering map](../protocol/table_ids.json) contains 88 entries per language. Ten correspond to numerical main tables. The rest are 27 entries in the selected edition and 51 in the full edition. Some present the same evidence under different numbers. Table I is conceptual. Unmapped historical tables, hand-authored figures, manuscript sources, review notes and individual case records are outside the exporter. There is no claim that all 167 tables in the long working supplement have public reconstruction scripts.
 
 ## Article tables
 
@@ -28,6 +28,22 @@ The [numbering map](../protocol/table_ids.json) contains 65 entries per language
 | XI | Task, FP32-last F1/accuracy and 12-unit error, BF16 F1/accuracy and 12- and 14-unit errors | `qwen`. [Centering](../reference/controls/centering), [native replay](../reference/controls/centering_native.csv) |
 
 Paths for the three standard matched evaluations use `sims2`, `meld` and `crema` under [matched](../reference/matched) and [withdrawal](../reference/withdrawal). In the historical **text** tables only, `sims2` is the binary task on **v1** with the multimodal target, while `simt2` uses the v1 text-specific target. In the later matched, withdrawal and control directories, `sims2` denotes the **v2 corpus**. The table exporter labels the early tasks SIMS-M and SIMS-T to avoid ambiguity.
+
+## Selected supplement
+
+The [table map](../protocol/table_ids.json) connects each published number to a stable key. Selected S1 shows individual examples and is excluded. The [early comparison exports](../checks/support.py) use the following evidence.
+
+| Selected tables | What can be checked |
+|---|---|
+| S2 | Test counts for each class. The three matched datasets use row sums of the released confusion matrices. The MVSA-M counts come from the [historical labels summary](../reference/support/mvsa_counts.csv). |
+| S3–S4 | Agreement between the external and programmed classifiers, and the difference between their fusion gains. [Local scoring](../score_compact.py) resamples each source once for all methods in a draw. The two treatment contrasts share the same 10,000 draws. Table IV uses a separate procedure. |
+| S5–S7 | [Historical addresses](../reference/support/addresses.csv) are zero-based in the CSV and one-based in S5. S6 reports a four-component response matrix. S7 checks ten mixed partitions with the same pre-restoration decisions. |
+| S8–S13 | Six- and 66-pair searches, intervention budgets, residual errors, decision margins and class breakdowns. Use the `budgets` profile. |
+| S14–S17 | Comparisons on held-out sources and learned baselines. See [profiles](experiments.md) for `disjoint`, `trained` and `qwen`. |
+| S18–S22 | Earlier cue analysis, sign agreement, the five actor-level contrasts and repair policies. The earlier v2 subset and the later matched interventions use different readouts. |
+| S23–S28 | Control comparisons, resource usage, decoder readouts, native model checks and rollback. S27 sums the 21 conditions per checkpoint. Its last column is the largest absolute logit difference in units of one millionth. |
+
+The [historical summaries](../reference/support) for MVSA-M and the earlier address, partition and human-cue studies allow S5–S7 and S18 to be checked at the aggregate level. Those experiments have no separate raw-data profile in this release. S3 and S4 can also be regenerated from locally produced model outputs with `python -B score_compact.py --work ../rwp-run --mosei`. Use `--trained` only after running the gradient comparisons.
 
 ## Trace a number
 
@@ -49,4 +65,4 @@ Paths for the three standard matched evaluations use `sims2`, `meld` and `crema`
 
 `verify.py` reads the public aggregates. It checks digests, recomputes selected metrics and builds the mapped table rows. `verify.py --work RUN` also compares released columns of local evaluation tables, including counts and restoration checks. The default absolute tolerance for floating-point values is $10^{-7}$. Counts are expected to agree. Do not increase the tolerance to conceal a difference in decisions.
 
-`score_compact.py` starts from locally generated prediction arrays, rebuilds early counts and paired statistics and compares the requested fields. The [profile list](experiments.md) describes which components require separately obtained inputs. The offline aggregate check does not execute models or repeat timing measurements.
+`score_compact.py` starts from locally generated prediction arrays, rebuilds early counts, external and internal readouts, paired statistics and differences between fusion gains and compares the requested fields. For the continuous score MAE in S3, the check requires both an absolute difference of at most $10^{-6}$ and the same three-decimal value. This field uses FP32 label scores before the class decision. Its maximum discrepancy is printed separately. Use `--strict` for a bound of $10^{-7}$ on that field as well. Other numerical fields keep the $10^{-7}$ bound. In particular, no decision count is rounded to pass the check. The [profile list](experiments.md) describes which components require separately obtained inputs. The offline aggregate check does not execute models or repeat timing measurements.

@@ -1,0 +1,11 @@
+task,cue,scope,mean
+mvsam3_standard_test,V,nonneutral,48.206181949151755
+mvsam3_standard_test,V,opposite_text,55.80849198396793
+sims23_new5_test,A,nonneutral,51.07359233847847
+sims23_new5_test,A,opposite_text,44.058705646587285
+sims23_new5_test,V,nonneutral,52.41111853336302
+sims23_new5_test,V,opposite_text,50.74955105015225
+sims23_standard_test,A,nonneutral,55.18827379969018
+sims23_standard_test,A,opposite_text,58.230040327568716
+sims23_standard_test,V,nonneutral,57.51271179891918
+sims23_standard_test,V,opposite_text,54.84139009726771

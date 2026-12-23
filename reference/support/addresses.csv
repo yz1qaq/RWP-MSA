@@ -1,0 +1,17 @@
+task,axis,first,second
+sims23_standard_test,TP,2094,90
+sims23_standard_test,TN,2306,455
+sims23_standard_test,AP,2166,1212
+sims23_standard_test,AN,1812,1793
+sims23_standard_test,VP,571,1944
+sims23_standard_test,VN,2426,1822
+meld3_standard_test,TP,2120,3011
+meld3_standard_test,TN,1932,838
+meld3_standard_test,AP,1262,756
+meld3_standard_test,AN,14,1068
+meld3_standard_test,VP,438,2042
+meld3_standard_test,VN,403,1221
+mvsam3_standard_test,TP,2120,756
+mvsam3_standard_test,TN,3011,2042
+mvsam3_standard_test,VP,1221,1932
+mvsam3_standard_test,VN,438,838

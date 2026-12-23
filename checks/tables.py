@@ -4,8 +4,8 @@ import csv
 import json
 from pathlib import Path
 
-from . import layout_rows, control_rows, decoder_rows
-from .claims import REF, rows, one
+from . import control_rows, decoder_rows, layout_rows, support
+from .claims import REF, one, rows
 
 LABEL = {
     "sst": "SST",
@@ -89,6 +89,7 @@ def early():
 def collect(lang="en"):
     idx = json.loads((REF.parent / "protocol/table_ids.json").read_text())
     result = early()
+    result.update(support.collect(lang))
     layout = layout_rows.Tables(lang)
     layout.main()
     layout.supplement()
