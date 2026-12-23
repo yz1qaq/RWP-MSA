@@ -1,0 +1,47 @@
+[
+  {
+    "group": "zhbase",
+    "provider": "model",
+    "repo": "google-bert/bert-base-chinese",
+    "commit": "8f23c25b06e129b6c986331a13d8d025a92cf0ea",
+    "path": "config.json",
+    "size": 624,
+    "digest": "a521dc2845bdddbe822864290c6b928396fc5ee8"
+  },
+  {
+    "group": "zhbase",
+    "provider": "model",
+    "repo": "google-bert/bert-base-chinese",
+    "commit": "8f23c25b06e129b6c986331a13d8d025a92cf0ea",
+    "path": "tokenizer.json",
+    "size": 268943,
+    "digest": "dd9401af0a4713df0e75066ae78d5bf6fa6c7116"
+  },
+  {
+    "group": "zhbase",
+    "provider": "model",
+    "repo": "google-bert/bert-base-chinese",
+    "commit": "8f23c25b06e129b6c986331a13d8d025a92cf0ea",
+    "path": "tokenizer_config.json",
+    "size": 49,
+    "digest": "2ba5de7675473164e07f3b3531748c9a6f113a2c"
+  },
+  {
+    "group": "zhbase",
+    "provider": "model",
+    "repo": "google-bert/bert-base-chinese",
+    "commit": "8f23c25b06e129b6c986331a13d8d025a92cf0ea",
+    "path": "vocab.txt",
+    "size": 109540,
+    "digest": "ca4f9781030019ab9b253c6dcb8c7878b6dc87a5"
+  },
+  {
+    "group": "zhbase",
+    "provider": "model",
+    "repo": "google-bert/bert-base-chinese",
+    "commit": "8f23c25b06e129b6c986331a13d8d025a92cf0ea",
+    "path": "model.safetensors",
+    "size": 411553788,
+    "digest": "3404a1ffd8da507042e8161013ba2a4fc49858b4e3f8fbf5ce5724f94883aec3"
+  }
+]

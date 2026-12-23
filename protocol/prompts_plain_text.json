@@ -1,0 +1,21 @@
+{
+  "intent": "Next-token behavior with R5 sentiment programs left installed",
+  "model": "Qwen3-8B",
+  "source": "experiments/decoder/inputs6.py",
+  "runtime_action": "experiments/decoder/offtask6.py",
+  "template": null,
+  "suffix": "",
+  "special_tokens": false,
+  "add_generation_prompt": false,
+  "sampling": false,
+  "AV_supplied": false,
+  "labels_used_for_fitting": false,
+  "task_detector": false,
+  "keep_fitted_carrier": true,
+  "truncation": "first 112 tokens of each record",
+  "positions": "within-record targets 2..L",
+  "batch": "stable length order, 16 records, right padding",
+  "readout": "all 151936 logits per observed prefix",
+  "label_description": "No class label or fallback verbalizer is supplied on plain text.",
+  "task_replay": "See prompts_sentiment.json for the classification templates. Full-sequence probes use no suffix."
+}

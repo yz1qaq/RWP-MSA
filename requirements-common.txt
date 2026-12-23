@@ -1,0 +1,12 @@
+# Shared by the encoder and decoder environments on Linux, Python 3.10.
+torch==2.6.0
+torchvision==0.21.0
+tokenizers==0.21.4
+huggingface-hub==0.36.2
+numpy==1.26.4
+scipy==1.15.3
+scikit-learn==1.6.1
+safetensors==0.8.0
+Pillow==11.3.0
+av==15.1.0
+h5py==3.13.0

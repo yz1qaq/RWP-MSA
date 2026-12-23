@@ -1,0 +1,11 @@
+[
+  {
+    "group": "mvsam",
+    "provider": "repo",
+    "repo": "yiming-l21/MVSA-M",
+    "commit": "b7b0cd7fbf3dbfbd165bdf3517e41e5778ea77a0",
+    "path": "MVSA-multiple.zip",
+    "size": 945326976,
+    "digest": "942ccd622611bbab9896b0f2ae2d30321aef6d13927f73bc9b089ff83f925588"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "sst": {
+    "train": 8544,
+    "valid": 1101,
+    "test": 2210
+  },
+  "mosi": {
+    "train": 1284,
+    "valid": 229,
+    "test": 686
+  },
+  "simt": {
+    "train": 1368,
+    "valid": 456,
+    "test": 457
+  },
+  "sims": {
+    "train": 1368,
+    "valid": 456,
+    "test": 457
+  },
+  "mosei": {
+    "train": 16326,
+    "valid": 1871,
+    "test": 4659
+  }
+}

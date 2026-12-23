@@ -1,0 +1,338 @@
+{
+  "bert-base-uncased/config.json": {
+    "provider": "model",
+    "repo": "google-bert/bert-base-uncased",
+    "commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+    "path": "config.json",
+    "size": 570,
+    "digest": "45a2321a7ecfdaaf60a6c1fd7f5463994cc8907d"
+  },
+  "bert-base-uncased/model.safetensors": {
+    "provider": "model",
+    "repo": "google-bert/bert-base-uncased",
+    "commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+    "path": "model.safetensors",
+    "size": 440449768,
+    "digest": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3"
+  },
+  "bert-base-uncased/tokenizer_config.json": {
+    "provider": "model",
+    "repo": "google-bert/bert-base-uncased",
+    "commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+    "path": "tokenizer_config.json",
+    "size": 48,
+    "digest": "e5c73d8a50df1f56fb5b0b8002d7cf4010afdccb"
+  },
+  "bert-base-uncased/vocab.txt": {
+    "provider": "model",
+    "repo": "google-bert/bert-base-uncased",
+    "commit": "86b5e0934494bd15c9632b12f734a8a67f723594",
+    "path": "vocab.txt",
+    "size": 231508,
+    "digest": "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+  },
+  "chinese-roberta-wwm-ext/added_tokens.json": {
+    "provider": "model",
+    "repo": "hfl/chinese-roberta-wwm-ext",
+    "commit": "5c58d0b8ec1d9014354d691c538661bf00bfdb44",
+    "path": "added_tokens.json",
+    "size": 2,
+    "digest": "9e26dfeeb6e641a33dae4961196235bdb965b21b"
+  },
+  "chinese-roberta-wwm-ext/config.json": {
+    "provider": "model",
+    "repo": "hfl/chinese-roberta-wwm-ext",
+    "commit": "5c58d0b8ec1d9014354d691c538661bf00bfdb44",
+    "path": "config.json",
+    "size": 689,
+    "digest": "78282c2ccf3682fc74ae985fb0d8a1e6f122a455"
+  },
+  "chinese-roberta-wwm-ext/pytorch_model.bin": {
+    "provider": "model",
+    "repo": "hfl/chinese-roberta-wwm-ext",
+    "commit": "5c58d0b8ec1d9014354d691c538661bf00bfdb44",
+    "path": "pytorch_model.bin",
+    "size": 411578458,
+    "digest": "1ded5a5a1c7841dee6e47942f7b5bf2bcf6f73ff19197580f852f7f638f86b35"
+  },
+  "chinese-roberta-wwm-ext/special_tokens_map.json": {
+    "provider": "model",
+    "repo": "hfl/chinese-roberta-wwm-ext",
+    "commit": "5c58d0b8ec1d9014354d691c538661bf00bfdb44",
+    "path": "special_tokens_map.json",
+    "size": 112,
+    "digest": "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+  },
+  "chinese-roberta-wwm-ext/tokenizer.json": {
+    "provider": "model",
+    "repo": "hfl/chinese-roberta-wwm-ext",
+    "commit": "5c58d0b8ec1d9014354d691c538661bf00bfdb44",
+    "path": "tokenizer.json",
+    "size": 268961,
+    "digest": "eba64ab600f7bb029b38ac391b35651e3b55f185"
+  },
+  "chinese-roberta-wwm-ext/tokenizer_config.json": {
+    "provider": "model",
+    "repo": "hfl/chinese-roberta-wwm-ext",
+    "commit": "5c58d0b8ec1d9014354d691c538661bf00bfdb44",
+    "path": "tokenizer_config.json",
+    "size": 19,
+    "digest": "66051e65c65b3ec5e0b437496d1e545c5d8934b4"
+  },
+  "chinese-roberta-wwm-ext/vocab.txt": {
+    "provider": "model",
+    "repo": "hfl/chinese-roberta-wwm-ext",
+    "commit": "5c58d0b8ec1d9014354d691c538661bf00bfdb44",
+    "path": "vocab.txt",
+    "size": 109540,
+    "digest": "ca4f9781030019ab9b253c6dcb8c7878b6dc87a5"
+  },
+  "Qwen3-8B/config.json": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "config.json",
+    "size": 728,
+    "digest": "d46195ac87f837ad233d02b2f80f148bf7c005e0"
+  },
+  "Qwen3-8B/merges.txt": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "merges.txt",
+    "size": 1671853,
+    "digest": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+  },
+  "Qwen3-8B/model-00001-of-00005.safetensors": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "model-00001-of-00005.safetensors",
+    "size": 3996250744,
+    "digest": "31d6a825ae35f11fb85b195b4c42c146c051e446433125a215336abdf95cbf5f"
+  },
+  "Qwen3-8B/model-00002-of-00005.safetensors": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "model-00002-of-00005.safetensors",
+    "size": 3993160032,
+    "digest": "5991236cea6fe21f3d43cab0f0e84448734fbbe0789816202989f2ddc9d18282"
+  },
+  "Qwen3-8B/model-00003-of-00005.safetensors": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "model-00003-of-00005.safetensors",
+    "size": 3959604768,
+    "digest": "c5185c4794be2d8a9784d5753c9922db38df478ce11f9ed0b415b7304d896836"
+  },
+  "Qwen3-8B/model-00004-of-00005.safetensors": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "model-00004-of-00005.safetensors",
+    "size": 3187841392,
+    "digest": "b5ee7de71fbf17db3d5704e0c8f2bc7d005ca9e1d7ca2aeb19827b0cfcaa917a"
+  },
+  "Qwen3-8B/model-00005-of-00005.safetensors": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "model-00005-of-00005.safetensors",
+    "size": 1244659840,
+    "digest": "20c2d6366ab85c90786ccdd829cd2b9e7d30ef3b2ebbb998280e7e4014b542ff"
+  },
+  "Qwen3-8B/model.safetensors.index.json": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "model.safetensors.index.json",
+    "size": 32878,
+    "digest": "2b85c00f1b118961cd7a477e2bba0fe197a4ce1a"
+  },
+  "Qwen3-8B/tokenizer.json": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "tokenizer.json",
+    "size": 11422654,
+    "digest": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+  },
+  "Qwen3-8B/tokenizer_config.json": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "tokenizer_config.json",
+    "size": 9675,
+    "digest": "68a67c7361ebd4d3902071af5eedb50db68115fe"
+  },
+  "Qwen3-8B/vocab.json": {
+    "provider": "model",
+    "repo": "Qwen/Qwen3-8B",
+    "commit": "2069b3fae1114555f3c020c81410e51fa0f656f2",
+    "path": "vocab.json",
+    "size": 2776833,
+    "digest": "4783fe10ac3adce15ac8f358ef5462739852c569"
+  },
+  "mosi.pkl": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosi_unaligned_50.pkl",
+    "size": 554181170,
+    "digest": "78e0f8b5ef8ff71558e7307848fc1fa929ecb078203f565ab22b9daab2e02524"
+  },
+  "sims.pkl": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "sims_unaligned_39.pkl",
+    "size": 1228189774,
+    "digest": "c9e20c13ec0454d98bb9c1e520e490c75146bfa2dfeeea78d84de047dbdd442f"
+  },
+  "mosei/mosei_unaligned_50.pkl.part00": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part00",
+    "size": 1073741824,
+    "digest": "8d90afb306a6063f7bd28b0e40c08f999f7282391ac2a2dc179177cf25becdb5"
+  },
+  "mosei/mosei_unaligned_50.pkl.part01": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part01",
+    "size": 1073741824,
+    "digest": "1a924546d1500dde1b0f079a9e35bf88f484a3e96459fcb87fcf8c68773a04f4"
+  },
+  "mosei/mosei_unaligned_50.pkl.part02": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part02",
+    "size": 1073741824,
+    "digest": "ffdd96319ac029088dcee70fd987d0076ef9c0e47f2d4f2c32a3bc0ffbe5065f"
+  },
+  "mosei/mosei_unaligned_50.pkl.part03": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part03",
+    "size": 1073741824,
+    "digest": "859731c9c952c4f365f406794846c45df986c52cc5f7d5fd6a2c92afc2cfaca2"
+  },
+  "mosei/mosei_unaligned_50.pkl.part04": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part04",
+    "size": 1073741824,
+    "digest": "7b62c2774431750ee81bcc5d86fae654a2d2d4d5def0e312211f40dd4cf90f17"
+  },
+  "mosei/mosei_unaligned_50.pkl.part05": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part05",
+    "size": 1073741824,
+    "digest": "806871192c32bc63dec8acde7bfea22352c5b4e5a4b638b652f6e944d6ac6d06"
+  },
+  "mosei/mosei_unaligned_50.pkl.part06": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part06",
+    "size": 1073741824,
+    "digest": "2f9533acab3bce491ca9dc470b4152bc37ab229ec8c7484b75686e3fd8786cc9"
+  },
+  "mosei/mosei_unaligned_50.pkl.part07": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part07",
+    "size": 1073741824,
+    "digest": "dff6930d9be731a67e730435a6f3572809f335fb5011553444d59972bbd06456"
+  },
+  "mosei/mosei_unaligned_50.pkl.part08": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part08",
+    "size": 1073741824,
+    "digest": "0c131f0dfeb7d216fcd4b5ecf6336e201774549060cd2e422d244b8ec851d065"
+  },
+  "mosei/mosei_unaligned_50.pkl.part09": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part09",
+    "size": 1073741824,
+    "digest": "5903a8dd17141f2150f5b14f3cd5652c09e2e5eb7fd2f658dc1cf44c70683328"
+  },
+  "mosei/mosei_unaligned_50.pkl.part10": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part10",
+    "size": 1073741824,
+    "digest": "2683b6ae0c0b3d296ee24b816c3dd83ec39ee7da8c8f27f3d964be5b83759780"
+  },
+  "mosei/mosei_unaligned_50.pkl.part11": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part11",
+    "size": 1073741824,
+    "digest": "d9395705aa02a125951d7d81a1172415791b164b4fe5e1a2c0a7a1c1782f39a8"
+  },
+  "mosei/mosei_unaligned_50.pkl.part12": {
+    "provider": "repo",
+    "repo": "Bluexxx/SemMSA-data",
+    "commit": "c5342f76a79e2dc39e0756f194e951f79de56a3a",
+    "path": "mosei_unaligned_50/mosei_unaligned_50.pkl.part12",
+    "size": 767229425,
+    "digest": "6d4dfe41948e1f625cf28807aa911314571b722a6d2e17ac547bb0cac982cfa7"
+  },
+  "preserve_en.parquet": {
+    "provider": "repo",
+    "repo": "Salesforce/wikitext",
+    "commit": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "path": "wikitext-2-raw-v1/validation-00000-of-00001.parquet",
+    "size": 657209,
+    "digest": "204929b7ff9d6184953f867dedb860e40aa69c078fc1e54b3baaa8fb28511c4c"
+  },
+  "preserve_zh.parquet": {
+    "provider": "repo",
+    "repo": "clue/clue",
+    "commit": "28178267a609dd08bdc703dd6c931dfc2c2f4431",
+    "path": "tnews/validation-00000-of-00001.parquet",
+    "size": 643280,
+    "digest": "db0068274df1310edd3603003b8a51486dadb58a67e549304e8156f7dcc31aec"
+  },
+  "sst5/dev.jsonl": {
+    "provider": "repo",
+    "repo": "SetFit/sst5",
+    "commit": "e51bdcd8cd3a30da231967c1a249ba59361279a3",
+    "path": "dev.jsonl",
+    "size": 171422,
+    "digest": "4a14a30663ff1acb80148b7000057776051bdf89"
+  },
+  "sst5/test.jsonl": {
+    "provider": "repo",
+    "repo": "SetFit/sst5",
+    "commit": "e51bdcd8cd3a30da231967c1a249ba59361279a3",
+    "path": "test.jsonl",
+    "size": 342783,
+    "digest": "54eacda2affef6a368288d3fe7d3579f5b4a6c18"
+  },
+  "sst5/train.jsonl": {
+    "provider": "repo",
+    "repo": "SetFit/sst5",
+    "commit": "e51bdcd8cd3a30da231967c1a249ba59361279a3",
+    "path": "train.jsonl",
+    "size": 1323698,
+    "digest": "99739ddf2591f703c1c4ffc7ae810cd3293ab516"
+  }
+}

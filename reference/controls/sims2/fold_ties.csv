@@ -1,0 +1,3 @@
+dataset,n,groups,movable,model,tied,actual_tie,ideal_tie,raw,stable,minimum,maximum,denominator
+sims2,4403,145,4402,qwen_fp32last,0,0,0,54,54,54,54,17612
+sims2,4403,145,4402,qwen_bf16,270,244,86,143,143,25,295,17612

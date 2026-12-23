@@ -1,0 +1,5 @@
+model,method,overwritten,added_gelu,added_av_nonzero,added_av_dense,external_coeff,external_basis,switches,indices,raw_bytes,old_float_entries,bias_bank,undo_payload,disk_bytes,undo_disk_bytes
+sims2,external,0,0,0,0,2754,6,4,0,11056,0,0,0,11376,0
+sims2,compact,6148,0,2424,2424,0,0,0,4,34320,6148,8,24656,34656,25000
+sims2,dedicated,18444,0,2424,7272,0,0,0,12,102960,18444,0,73872,103304,74144
+sims2,parallel,0,18444,2424,7272,0,0,6,0,102888,0,0,0,103232,0

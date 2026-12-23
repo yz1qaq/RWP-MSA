@@ -1,0 +1,146 @@
+[
+  {
+    "group": "meld",
+    "provider": "repo",
+    "repo": "declare-lab/MELD",
+    "commit": "9abc51ee7903424ffb971297608aa6d3d0de3bfa",
+    "path": "MELD.Raw.tar.gz",
+    "size": 10878146150,
+    "digest": "a56b4407d574195cbce470d86f9c9d72fcfea59b0e34502ecd4babee4a5c613e"
+  },
+  {
+    "group": "csv",
+    "provider": "git",
+    "repo": "declare-lab/MELD",
+    "commit": "e8cedf27b5d2877e198332c957127e16eb214afe",
+    "path": "data/MELD/train_sent_emo.csv",
+    "size": 1119290,
+    "digest": "b91dbd634693608a8e77a00d9256ae9cbb51bc43"
+  },
+  {
+    "group": "csv",
+    "provider": "git",
+    "repo": "declare-lab/MELD",
+    "commit": "e8cedf27b5d2877e198332c957127e16eb214afe",
+    "path": "data/MELD/dev_sent_emo.csv",
+    "size": 121640,
+    "digest": "91dd39cd4a10a53eda3c8aaf1955d3eae795ae52"
+  },
+  {
+    "group": "csv",
+    "provider": "git",
+    "repo": "declare-lab/MELD",
+    "commit": "e8cedf27b5d2877e198332c957127e16eb214afe",
+    "path": "data/MELD/test_sent_emo.csv",
+    "size": 294526,
+    "digest": "357d4a5f7ec119215622d07ed55fa3cad5d8d4c3"
+  },
+  {
+    "group": "sims2",
+    "provider": "repo",
+    "repo": "tamb2203579/CH-SIMSv2",
+    "commit": "f4ae4a1825d3b8db48a6ef1da4a9d5dec81714ed",
+    "path": "CH-SIMS v2(s)/meta.csv",
+    "size": 440396,
+    "digest": "37c48869c9249343c97e65c33038200a43fa01cc"
+  },
+  {
+    "group": "sims2",
+    "provider": "repo",
+    "repo": "tamb2203579/CH-SIMSv2",
+    "commit": "f4ae4a1825d3b8db48a6ef1da4a9d5dec81714ed",
+    "path": "CH-SIMS v2(s)/Processed/unaligned.pkl",
+    "size": 3620390413,
+    "digest": "c5327d86ff1521395935d7b2929a3d3a56a9770a32edeb1feb16eac89177f8c5"
+  },
+  {
+    "group": "mustard",
+    "provider": "git",
+    "repo": "soujanyaporia/MUStARD",
+    "commit": "b34b5134beeec42a36cdac79330637de9cc9894e",
+    "path": "data/sarcasm_data.json",
+    "size": 374629,
+    "digest": "cde122e8677130bb699d4cb8a9dfed72d7a0888b"
+  },
+  {
+    "group": "mustard",
+    "provider": "git",
+    "repo": "soujanyaporia/MUStARD",
+    "commit": "b34b5134beeec42a36cdac79330637de9cc9894e",
+    "path": "data/audio_features.p",
+    "size": 18534869,
+    "digest": "6cb54b1b06f603377a4d1df6dd789ca687b18ee8"
+  },
+  {
+    "group": "mustard",
+    "provider": "git",
+    "repo": "soujanyaporia/MUStARD",
+    "commit": "b34b5134beeec42a36cdac79330637de9cc9894e",
+    "path": "data/split_indices.p",
+    "size": 28128,
+    "digest": "048e2557e97bf751d6843e4778692dcf3a686f60"
+  },
+  {
+    "group": "resnet",
+    "provider": "repo",
+    "repo": "MichiganNLP/MUStARD",
+    "commit": "c1f7c88cf6caa9beb67a5b8550436e20a911bace",
+    "path": "features/utterances_final/resnet_pool5.hdf5",
+    "size": 730215544,
+    "digest": "6695913d9822abb83bc3a3d781437a3a9e5c3a3032a77b9f5fa1987507ef213f"
+  },
+  {
+    "group": "wavlm",
+    "provider": "model",
+    "repo": "microsoft/wavlm-base-plus",
+    "commit": "4c66d4806a428f2e922ccfa1a962776e232d487b",
+    "path": "config.json",
+    "size": 2232,
+    "digest": "b7b4e5f6c410f71283a59e26250e40855ca99310"
+  },
+  {
+    "group": "wavlm",
+    "provider": "model",
+    "repo": "microsoft/wavlm-base-plus",
+    "commit": "4c66d4806a428f2e922ccfa1a962776e232d487b",
+    "path": "preprocessor_config.json",
+    "size": 215,
+    "digest": "10f6def8c83d70a2b087a567dcf523b75152a80b"
+  },
+  {
+    "group": "wavlm",
+    "provider": "model",
+    "repo": "microsoft/wavlm-base-plus",
+    "commit": "4c66d4806a428f2e922ccfa1a962776e232d487b",
+    "path": "pytorch_model.bin",
+    "size": 377617425,
+    "digest": "3bb273a6ace99408b50cfc81afdbb7ef2de02da2eab0234e18db608ce692fe51"
+  },
+  {
+    "group": "dino",
+    "provider": "model",
+    "repo": "facebook/dinov2-small",
+    "commit": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+    "path": "config.json",
+    "size": 547,
+    "digest": "5664b325e6258d3960fad8c4c1cff958f3cc2272"
+  },
+  {
+    "group": "dino",
+    "provider": "model",
+    "repo": "facebook/dinov2-small",
+    "commit": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+    "path": "preprocessor_config.json",
+    "size": 436,
+    "digest": "ff5b47c2edcd1d3556d63c01a65d93b58b9efce1"
+  },
+  {
+    "group": "dino",
+    "provider": "model",
+    "repo": "facebook/dinov2-small",
+    "commit": "ed25f3a31f01632728cabb09d1542f84ab7b0056",
+    "path": "model.safetensors",
+    "size": 88249960,
+    "digest": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1"
+  }
+]

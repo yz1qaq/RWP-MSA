@@ -1,0 +1,7 @@
+corpus,split,n,sources,blocks,negative,neutral,positive,movable,movable_ng,A_neg,A_neutral,A_pos,A_ambiguous,V_neg,V_neutral,V_pos,V_ambiguous
+sims2,train,2722,129,129,1354,232,1136,,,,,,,,,,
+sims2,test,1034,142,142,503,94,437,1022,130,,,,,,,,
+meld,train,9988,188,1038,2945,4709,2334,,,,,,,,,,
+meld,test,2608,143,280,832,1256,520,2595,140,,,,,,,,
+crema,train,4744,60,718,2658,1270,816,,,1694,2516,214,320,2464,1288,831,161
+crema,test,2453,31,371,1350,700,403,2453,31,955,1205,138,155,1271,683,422,77

@@ -1,0 +1,5 @@
+model,method,overwritten,added_gelu,added_av_nonzero,added_av_dense,external_coeff,external_basis,switches,indices,raw_bytes,old_float_entries,bias_bank,undo_payload,disk_bytes,undo_disk_bytes
+crema,external,0,0,0,0,3846,6,4,0,15424,0,0,0,15760,0
+crema,compact,6148,0,4608,4608,0,0,0,4,43056,6148,8,24656,43392,25000
+crema,dedicated,18444,0,4608,13824,0,0,0,12,129168,18444,0,73872,129512,74144
+crema,parallel,0,18444,4608,13824,0,0,6,0,129096,0,0,0,129448,0

@@ -1,0 +1,6 @@
+task,fold,ntrain,ntest,ngtrain,ngtest,overlap,movable,selected_from,calibrated_on,r2_max_difference,forward_checks,forward_changes,max_logit_delta
+sims2_group5,0,3522,881,117,28,0,881,512,512,,192,0,4.00543212890625e-05
+sims2_group5,1,3522,881,115,30,0,880,512,512,,192,0,2.9087066650390625e-05
+sims2_group5,2,3523,880,116,29,0,880,512,512,,192,0,3.4332275390625e-05
+sims2_group5,3,3523,880,116,29,0,880,510,512,,192,0,2.09808349609375e-05
+sims2_group5,4,3522,881,116,29,0,881,511,512,,192,0,2.956390380859375e-05

@@ -1,0 +1,64 @@
+{
+  "bert_zh": {
+    "suffix": {
+      "P0": "。总的来说，我觉得很[MASK]。",
+      "P2": "。我给的是[MASK]评。",
+      "Grade": "。评价等级（差、中、好）：[MASK]。",
+      "P1": "。我的评价是[MASK]。"
+    },
+    "words": [
+      "差",
+      "中",
+      "好"
+    ],
+    "ids": [
+      2345,
+      704,
+      1962
+    ],
+    "source": "experiments/controls/prompts5.py"
+  },
+  "qwen_zh": {
+    "suffix": "。评价等级（差、中、好）：",
+    "words": [
+      "差",
+      "中",
+      "好"
+    ],
+    "ids": [
+      99572,
+      15946,
+      52801
+    ],
+    "token_limit": 112,
+    "source": "experiments/controls/qwen_cache5.py"
+  },
+  "qwen_en": {
+    "suffix": "\nSentiment (negative, neutral, positive):",
+    "words": [
+      " negative",
+      " neutral",
+      " positive"
+    ],
+    "ids": [
+      8225,
+      20628,
+      6785
+    ],
+    "token_limit": 112,
+    "source": "experiments/controls/qwen_english5.py"
+  },
+  "bert_en": {
+    "suffix": {
+      "P0": " Overall, it was [MASK].",
+      "P1": " In my opinion, this was [MASK].",
+      "P2": " The review was [MASK]."
+    },
+    "words": [
+      "bad",
+      "average",
+      "good"
+    ],
+    "source": "experiments/text/netw.py"
+  }
+}
