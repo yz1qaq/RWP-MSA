@@ -1,77 +1,45 @@
 # Reversible Weight Programming for Multimodal Sentiment Analysis in Pretrained Language Models
 
-[中文说明](README.zh-CN.md) · [Method](docs/method.md) · [Prompts](docs/prompts.md) · [Inputs](docs/inputs.md) · [Runs](docs/experiments.md) · [Tables and evidence](docs/results.md)
+[中文说明](README.zh-CN.md) · [Reproduce the paper](followup/README.md) · [Input files](docs/inputs.md) · [Environments](docs/experiments.md) · [Prompts](docs/prompts.md) · [Method](docs/method.md)
 
-**Can two programs make the same predictions but respond differently when two feed-forward units are restored?** This repository contains the experiments used to test that question. A supervised rule is fitted to frozen representations using forward probes and linear solves. The program writes its contributions into pairs of pretrained feed-forward units. A saved copy of each overwritten row, bias and column makes it possible to restore selected pairs or undo the whole intervention.
+**Can two programs agree on every class prediction and still respond differently when two units are restored?** This repository tests that question by writing the same fitted sentiment rule into different groups of existing feed-forward units. A dedicated pair carries a single modality and contrast. Mixed pairs share acoustic and visual coordinates. The intervention restores the saved input rows, biases and output columns and clears the added inputs to those units.
 
-The main program needs labels, frozen features and a calibration sample. It uses no backpropagation. The separately named LoRA, fine-tuning and learned fusion controls do use gradients.
+Version **v1.2.0** includes the [calibration and layout experiments](followup/addon), [pair assignments](followup/pairs), [controlled transfers and placement tests](followup/transfer), [decoder controls](followup/addon/code/q8eval.py), their protocols and the aggregate measurements. The encoder rule uses supervised fits on frozen features and no encoder backpropagation. Speech and vision require input projections. The LoRA, fine-tuning and learned fusion comparisons use gradients.
 
-## Start without a GPU
+## Check the main claims on a CPU
 
-A standard Python 3.10 installation is sufficient for these commands. No checkpoints, data, API key or network connection are needed after cloning.
+Use standard Python 3.10+ without `-O`. After cloning, the following checks work offline with no dataset, model, API account or extra Python package. The output directory must be new. Omit `--out` for a read-only check.
 
 ```bash
-git clone https://github.com/yz1qaq/RWP-MSA.git
+git clone --branch v1.2.0 https://github.com/yz1qaq/RWP-MSA.git
 cd RWP-MSA
-python3 -B examples/pairs.py
-python3 -B verify.py --tables ../rwp-tables
+python3 -B paper.py --out ../rwp-report
 python3 -B -m unittest discover -s tests
 ```
 
-The small example uses synthetic numbers. The verifier checks the file manifest and recomputes results from **released aggregates**. It reconstructs the numerical rows for main Tables II–XI and selected supplementary Tables S2–S28 in both languages. Another 51 entries refer to the full supplement, with overlap between editions. Individual cases in selected Table S1 stay private. A [separate local command](docs/experiments.md#earlier-supplementary-analyses) repeats their selection on the validation split. The export directory must be new. Run `python3 -B verify.py` without `--tables` for a read-only check.
+[paper.py](paper.py) checks digests and runs both aggregate verifiers. It reconstructs headline comparisons from the axis and fold records. The output contains `headline.json`, `followup.json`, `figures/figure6.csv` and `figures/figure8.tsv`. The [small pair example](examples/pairs.py) uses synthetic inputs. The [model workflow](followup/README.md#model-replay) regenerates predictions and bootstrap inputs on a compute host.
 
-## Rebuild a model result
+### What the measurements mean
 
-Use a Linux compute host. Follow the [input guide](docs/inputs.md) for dataset access and the [environment guide](docs/experiments.md) for pinned dependencies. Keep data, models and generated results outside the checkout.
+| Standard split | Clips | Eligible for response probes | Dedicated VP error | Median mixed VP error |
+|---|---:|---:|---:|---:|
+| CH-SIMS v2 | 1,034 | 1,022 | 1.05% | 50.01% |
+| CMU-MOSEI | 4,659 | 4,569 | 1.68% | 50.05% |
+| MELD | 2,608 | 2,595 | 1.05% | 50.06% |
+| CREMA-D | 2,453 | 2,453 | 0.80% | 50.13% |
 
-```bash
-python3 -B reproduce.py sims2 --plan
-python3 -B inputs.py sims2 --list
-python3 -B inputs.py sims2 --assets ../assets --verify
-python3 -B reproduce.py sims2 --assets ../assets --work ../rwp-run
-python3 -B verify.py --work ../rwp-run --scope sims2
-python3 -B inspect_pair.py --work ../rwp-run --dataset sims2 --row 0 --pair VP
-```
+**Visual polarity (VP).** Each cell uses the largest relative error across the targeted response, three other audiovisual responses and two text scores. The mixed column takes the median over ten layouts per dataset. Lower is better. Each mixture agrees with the dedicated layout on every tested class before restoration. Restoring a dedicated pair and deleting the ideal term differ in 103 of 43,016 decisions across four withdrawal targets. A model with separate access to each additive coefficient can remove a term directly.
 
-The last command installs the full program and then restores its visual polarity pair for one local example. It checks both the saved scores and the original parameter digest. It prints no utterance.
+**Video-disjoint evaluation.** On CH-SIMS v2 the analytically calibrated program gains 2.96 macro-F1 points and 3.32 accuracy points over its text-only state. Of 478 clips with conflicting text and visual ratings, the visual effect agrees with the fitted term on 476 and with the human visual rating on 358. Fidelity to the rule and agreement with people are separate outcomes.
 
-To include MELD, CREMA-D and the five video-disjoint CH-SIMS v2 folds, prepare the additional inputs listed by `python3 -B inputs.py abstract --list`. Reuse the same work directory and run the following commands.
+## Recompute from licensed inputs
 
-```bash
-python3 -B reproduce.py abstract --assets ../assets --work ../rwp-run
-python3 -B verify.py --work ../rwp-run --scope abstract
-```
+1. Obtain inputs on the compute host using the [input manifest and access instructions](docs/inputs.md). Create the [encoder and decoder environments](docs/experiments.md#environments). Keep assets and run directories outside this checkout.
+2. Follow the [complete sequence](followup/README.md#model-replay) for the base run, analytic calibration, disjoint assignments, transfer, placement and matched controls. Inspect the plan with `python3 -B reproduce.py full --plan` and `bash followup/replay_all.sh --plan`. The optional [image–text and example checks](docs/experiments.md#earlier-supplementary-analyses) run separately.
+3. Compare regenerated results with the released tables. To compute the headline and Figures 6 and 8 from your own completed workspace, run `python3 -B paper.py --replay "$OUT" --out ../local-report`. Keep each run and its diagnostic reports. Resource measurements, low-precision outputs and statistical estimates have different comparison rules.
 
-The [complete command sequence](docs/experiments.md#full-registered-run) includes the trained baselines and decoder rollback. It checks 326 result tables and the fixed fields in 21 additional tables that also contain hardware measurements.
+## Which version produced a number?
 
-The model pipeline never reads `reference/` to fit a program or choose its parameters. The [run guide](docs/experiments.md) covers the earlier binary and three-class experiments, layout controls, exhaustive interventions, learned baselines, Qwen3-8B and off-task rollback. There is no runtime call to a language-model service.
+[The paper guide](followup/README.md) maps the current results and supplementary table numbers to files. The [v1.1.0 snapshot](https://github.com/yz1qaq/RWP-MSA/tree/v1.1.0) remains available. `verify.py --tables` and the [base index](docs/results.md) keep the earlier numbering and finite-difference controls. Their video-disjoint gains of 2.80 and 3.29 points use a different text-only score. The `abstract` profile name is also historical. Use `paper.py` for the present headline results.
 
-For the earlier address and cue studies, run `score_support.py` after `disjoint` or `full`. The optional `mvsa` profile adds the MVSA-Multiple text and image control. Its archive is needed only for that profile. The [table index](docs/results.md#selected-supplement) links the local checks to the selected supplement.
-
-Add `--report ../strict.json` to the verification command to record differences by table, row and field. Use the strict result first. The [comparison guide](docs/experiments.md#inspect-differences) explains how to examine floating-point diagnostics separately. Classification counts must match.
-
-## What to look for
-
-| Three-class evaluation | Calibrated text F1 / Acc. | Audio + vision added | Gain in points |
-|---|---:|---:|---:|
-| CH-SIMS v2, standard | 52.73 / 73.89 | 57.86 / 78.43 | +5.13 / +4.55 |
-| CH-SIMS v2, video-disjoint | 54.26 / 75.13 | 57.05 / 78.42 | +2.80 / +3.29 |
-| MELD, standard | 64.35 / 68.29 | 65.94 / 69.33 | +1.58 / +1.04 |
-| CREMA-D, actor-disjoint proxy | 23.67 / 55.03 | 74.95 / 77.66 | +51.29 / +22.63 |
-
-F1 is macro-F1. Both metrics are percentages. Differences use unrounded scores. The standard CH-SIMS v2 split shares 127 of 142 test videos with training. CREMA-D uses scripted speech and an acted-emotion proxy, so its large gain has a different interpretation.
-
-- **Same initial predictions.** On disjoint videos, restoring two units for visual polarity gives 1.14% joint response error for the dedicated layout. The median over ten mixed layouts is 50.02%. This comparison fixes the whole-unit restoration budget.
-- **Decision fidelity.** Across the three standard evaluations, restoration and ideal term subtraction disagree in 67 of 24,380 decisions. Each example contributes four interventions.
-- **Direction of the effect.** The visual polarity contribution agrees with the visual rating in 101 of 123 CH-SIMS v2 test clips with opposite text and visual ratings. The measure concerns a score shift, not final sentiment accuracy.
-
-An external additive rule can delete a term exactly and costs less to construct. The experiments study when a localized intervention **inside the network** can approximate that operation. [Definitions, controls and limitations](docs/method.md) explain what is held fixed.
-
-## Contents and terms
-
-- [Experiments](experiments) contain the fitting, installation, intervention and evaluation programs.
-- [Protocol](protocol) records input revisions, digests, prompt strings, label words, token IDs and table mappings.
-- [Reference](reference) contains aggregate measurements. [Checks](checks) and [tests](tests) verify the release.
-- Original data, utterances, audiovisual files, model weights, learned patches, example-level predictions and manuscript files are excluded. The release covers the main numerical evidence and mapped supporting analyses. The [coverage index](docs/results.md) identifies its limits.
-
-The code and reproduction instructions are publicly accessible for inspection. No additional license is granted by this release. Third-party datasets, models and software retain their own terms.
+Raw dataset records, transcripts, media, model weights, fitted patches, per-example outputs and manuscript sources are excluded. All model evaluations run without a language-model API. Original code and instructions are publicly available for inspection. No additional license is granted. Third-party materials retain their own terms.

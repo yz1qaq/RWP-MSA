@@ -2,6 +2,8 @@
 
 [Overview](../README.md) · [Run guide](experiments.md) · [Evidence map](results.md)
 
+**Base implementation.** This page explains the original score construction and controls. The [current experiments](../followup/README.md) use [analytic calibration](../followup/addon/code/calibration8.py) and track two text scores in addition to the four audiovisual responses.
+
 ## 1. Define a score before touching the network
 
 For a three-class task, the score vector is ordered **negative, neutral, positive**. Let $t$, $a$ and $v$ be the class scores fitted from frozen text, audio and visual features respectively. Ridge regression uses training labels encoded as one-hot vectors. The audio and visual outputs are centered on the training distribution. The main external score is $s=t+0.5a+0.5v$. There is no gradient update to the encoders. The external rule can remove either auxiliary term exactly and is a useful low-cost control.

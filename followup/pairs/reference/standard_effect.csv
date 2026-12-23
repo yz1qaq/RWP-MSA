@@ -1,0 +1,7 @@
+effect,n,sources,hits,ties,differs_external,differs_initial_whole,differs_analytic_pair,whole_only_hits,other_only_hits
+shap_initial,123,59,102,0,1,0,1,0,0
+direct_initial,123,59,101,0,0,1,0,1,0
+shap_ridge,123,59,102,0,1,0,1,0,0
+direct_ridge,123,59,101,0,0,1,0,1,0
+direct_analytic,123,59,101,0,0,1,0,1,0
+external,123,59,101,0,0,1,0,1,0

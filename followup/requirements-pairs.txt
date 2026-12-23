@@ -1,0 +1,2 @@
+# CPython 3.12.3 for the original pair check.
+numpy==2.5.5

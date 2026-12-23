@@ -1,0 +1,7 @@
+arm,control,n,pos,above_half,mean
+single,mask,1032,3,0,-0.9668431
+single,context,1032,0,0,-0.9976928
+detector,mask,1032,4,0,-0.9446915
+detector,context,1032,0,0,-0.9889158
+shared,mask,1032,4,0,-0.9446915
+shared,context,1032,0,0,-0.9889158

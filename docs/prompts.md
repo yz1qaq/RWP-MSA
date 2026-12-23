@@ -2,6 +2,8 @@
 
 [Overview](../README.md) · [Method](method.md) · [Protocol](../protocol)
 
+**Follow-up templates.** The [template code](../followup/addon/code/templates8.py) contains the additional prompt conditions. See [the experimental plan](../followup/addon/design.md) for their roles. Task suffixes are distinct from research instructions.
+
 ## What reaches the model
 
 The [sentiment strings](../protocol/prompts_sentiment.json) and the [plain-text protocol](../protocol/prompts_plain_text.json) are the machine-readable records. Leading spaces, the initial newline of the English decoder suffix and the Chinese full stop matter. The masked encoders use one mask. The causal model reads the next-token logits at the suffix boundary with no sampling. Plain text uses no suffix or chat template.

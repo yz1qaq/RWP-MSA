@@ -3,3 +3,6 @@
 *.json text eol=lf
 *.py text eol=lf
 *.md text eol=lf
+
+# The 12 exported table bodies retain the UTF-8 BOM and CRLF of the checked exports.
+followup/tables/*.csv -text whitespace=cr-at-eol

@@ -2,6 +2,8 @@
 
 [Overview](../README.md) · [Method](method.md) · [Runs](experiments.md)
 
+**Base table numbering (v1.1.0).** This exporter preserves the original table set and finite-difference experiment. For the current article, run `python3 -B paper.py` and use the [current table and figure map](../followup/README.md#offline-audit). Its analytic calibration changes one video-fold text prediction.
+
 ## Reading the export
 
 ```bash

@@ -1,0 +1,5 @@
+key,n,sources,both_same,audio_only_diff,vision_only_diff,both_diff,D_joint,D_swapped,D_zero,D_audio,D_vision,D_opposed,D_same_sign,external_joint,external_swapped,external_zero,external_audio,external_vision,external_opposed,external_same_sign
+sims2_group5,283,106,283,0,0,0,83,47,0,129,190,130,153,83,47,0,129,190,130,153
+sims2_new5,79,54,78,1,0,0,30,12,0,37,60,42,37,30,11,0,38,60,41,38
+sims2,59,47,59,0,0,0,22,12,0,25,44,34,25,22,12,0,25,44,34,25
+crema,77,27,77,0,0,0,22,6,0,26,67,28,49,22,6,0,26,67,28,49

@@ -2,9 +2,11 @@
 
 [Overview](../README.md) · [Inputs](inputs.md) · [Method](method.md) · [Table index](results.md)
 
+**Base workflow.** Run this stage before [the calibration, placement and decoder experiments](../followup/README.md#model-replay). The profile named `abstract` and the numbered exports refer to the earlier study. For the current abstract, run `python3 -B paper.py` from the repository root.
+
 ## Choose the level of reproduction
 
-1. Run `python3 -B verify.py` to recompute the headline results from checked aggregate files. This needs only the standard library. Add `--tables ../tables` to export numbered rows to a new directory.
+1. Run `python3 -B verify.py` to recompute the earlier base results from checked aggregate files. This needs only the standard library. Add `--tables ../tables` to export numbered rows to a new directory.
 2. Run `python3 -B reproduce.py PROFILE --plan` to see the exact ordered commands and input groups for any profile. This performs no writes.
 3. Prepare the [inputs](inputs.md) for that profile on the compute host. Run `reproduce.py` to regenerate local features, solve for the weights, apply the interventions and score the held-out data. Compare those results with the released tables as described below.
 
