@@ -34,6 +34,12 @@ An absolute interpreter path is important because stages change their working di
 
 Use Python without `-O`. Integrity tests and model checks rely on assertions. Expect substantial disk use for the raw inputs, intermediate caches, candidate scores, full fine-tuning checkpoints and output arrays. The input table in the [data guide](inputs.md) excludes all generated files. The exhaustive route alone can write around 16 GiB of candidate outputs. Keep at least 15 GB of additional free disk for its safety check. For the largest combined run, reserving at least 100 GiB beyond the inputs is a practical planning allowance. A fast local filesystem helps with media decoding and memory-mapped files.
 
+### Numerical settings for replication
+
+The [early compact program](../experiments/text/compact.py) extracts frozen features on the model device. It uses the CPU to calibrate the axes and score the validation sets of the eight early text tasks. It returns to the extraction device for the test sets. A diagnostic run that used the GPU throughout preserved class decisions but changed some FP32 scores. This split of operations applies to the early compact program only.
+
+The runner also sets the linear algebra thread count per stage. CH-SIMS v2 and MELD use two threads for the initial encoder solve. CREMA-D uses one for its corresponding solve. The timing profile repeats the fits with the same counts and checks the coefficients bit for bit. Keep the two `build3` invocations separate. If you switch releases, start a fresh work directory to avoid mixing feature caches, fitted coefficients or step receipts.
+
 ## Profiles
 
 A profile includes its dependencies. Shared stages are scheduled once. Use `python -B inputs.py PROFILE --list` to inspect the required assets. The identifiers in the last column point to the principal output subdirectories inside `--work`.
@@ -44,6 +50,8 @@ A profile includes its dependencies. Shared stages are scheduled once. Use `pyth
 | `compact` | Adds MOSEI, the SIMS-T transition check and the neutral-bias control. | `base/results/replication` and `controls/tables` |
 | `text-tuned` | Runs separate fine-tuning and LoRA controls for the eight early text tasks. | `base/results/gradient_*` |
 | `sims2`, `meld`, `crema` | Per-corpus programs, calibration controls, responses, restoration and direction checks where annotations permit. | `matched/tables` and `withdrawal/tables` |
+| `illustrations` | Rebuild the CH-SIMS v2 validation example pool. No test clip is encoded for this step. | `base/classic/results/address/sims23_standard_dev` |
+| `mvsa` | Optional MVSA-Multiple text and image experiment for S2, S5 and S18. | `base/classic/results/{address,mismatch}/mvsam3_standard_test` |
 | `mosei` | MOSEI preparation and the standard three-class program for the later comparisons. | `base/classic/results` |
 | `folds` | CH-SIMS v2 five-fold evaluation by video, including ten mixed layouts. | `withdrawal/tables/sims2_group5` |
 | `abstract` | Three standard evaluations plus the video-disjoint v2 folds. | All of the preceding matched and v2 fold results |
@@ -55,7 +63,7 @@ A profile includes its dependencies. Shared stages are scheduled once. Use `pyth
 | `trained` | Adds gradient baselines on the standard tasks and the source-disjoint LoRA runs. | `controls/{patches,tables}` |
 | `qwen` | Qwen3-8B programming, precision, centering, ties, English tasks, folds and readout controls. | `controls/tables` |
 | `rollback` | Includes Qwen and trained control tables, on-task replay and unrelated text with edits active and after rollback. | `decoder/{arrays,tables,checks}` |
-| `full` | Union of the public model profiles, audits and checkpoint replay. | All of the above |
+| `full` | Model experiments, the validation examples, audits and checkpoint replay. The optional `mvsa` control runs separately. | All of the above except `mvsa` |
 
 The `text-tuned`, `trained`, `rollback` and `full` profiles include gradient comparisons. The main writing and withdrawal algorithms do not call a gradient optimizer. The `rollback` profile includes baseline outputs because the final audit verifies its upstream comparison tables. Run `qwen` to isolate the forward-only decoder experiment.
 
@@ -95,11 +103,34 @@ python -B inputs.py full --assets ../assets --verify
 python -B reproduce.py full --plan
 python -B reproduce.py full --assets ../assets --work ../complete-run \
   --decoder-python "$DECODER_PYTHON"
-python -B verify.py --work ../complete-run --scope full
-python -B score_compact.py --work ../complete-run --mosei --trained
+python -B verify.py --work ../complete-run --scope full --report ../comparison.json
+python -B verify.py --work ../complete-run --scope measurements --report ../resources.json
+python -B score_compact.py --work ../complete-run --mosei --trained --strict
 ```
 
-For the specific decoder experiments, substitute `qwen` or `rollback` for `full`. The training-free encoder work can run with the encoder interpreter alone. The `budgets` verifier includes the `abstract` and `disjoint` tables. The `decoder` check expects the tables from a `rollback` or `full` run. Full coverage here refers to the released model profiles. The [evidence map](results.md) distinguishes them from the numerical table exporter and from the complete internal study archive.
+For the specific decoder experiments, substitute `qwen` or `rollback` for `full`. The training-free encoder work can run with the encoder interpreter alone. The `budgets` verifier includes the `abstract` and `disjoint` tables. The `decoder` check expects the tables from a `rollback` or `full` run. The `full` profile does not require the optional image archive. The [evidence map](results.md) distinguishes them from the numerical table exporter and from the complete internal study archive.
+
+### Earlier supplementary analyses
+
+Use the encoder environment for these local checks. The validation-only command works with the same inputs as `sims2`. These commands build S1 independently of the larger profiles.
+
+```bash
+python -B reproduce.py illustrations --assets ../assets --work ../example-run
+python -B score_support.py --examples-work ../example-run --out ../private-examples
+```
+
+The selector keeps speech and text active, then compares the positive minus negative logit with vision off and on. Within corrected and newly introduced errors, it selects the clip whose absolute shift is nearest the group median. It verifies the validation counts before writing `S1_private.csv`. That file contains local array positions and scores. Do not publish it. No example file is created unless both `--examples-work` and a fresh `--out` path are supplied.
+
+After `disjoint` or `full`, check the earlier CH-SIMS v2 and MELD analyses. The optional MVSA-Multiple run adds the text and image control. The second command below lists its inputs. Once the inputs are available, the third command builds its outputs. The last command checks all three corpora together.
+
+```bash
+python -B score_support.py --work ../complete-run
+python -B inputs.py mvsa --list
+python -B reproduce.py mvsa --assets ../assets --work ../image-run
+python -B score_support.py --work ../complete-run --mvsa-work ../image-run
+```
+
+To check MVSA-Multiple alone, pass only `--mvsa-work ../image-run`. To include S1 after `full`, append `--examples-work ../complete-run --out ../private-checks` to the combined command. The scoring script derives the quantities from local outputs before reading any reference table. The joint check compares 201 aggregate rows across eight tables. The private example rows are excluded from that count.
 
 ## Comparing a new run
 
@@ -112,11 +143,32 @@ Use `python -B verify.py --work PATH --scope NAME` after the corresponding profi
 | `budgets` | `budgets` | 103 tables including searches, response diagnostics and withdrawal rules |
 | `controls` | `controls` | 9 tables on input alignment, folds, prompts and forward-only programs |
 | `trained` | `trained` or `full` | 33 tables including decisions, paired effects, response errors, training seeds and held-out sources. For a standalone run only encoder rows of the joint v2 fold tables are expected. |
-| `qwen` | `qwen` | Decoder precision, label choices, native replay and v2 decoder folds |
-| `decoder` | `rollback` | Background text, restored logits, controls and paired contrasts |
+| `qwen` | `qwen` | 51 tables on decoder precision, label choices, native replay and v2 decoder folds |
+| `decoder` | `rollback` | Seven tables on background text, restored logits, controls and paired contrasts |
 | `full` | `full` | 326 tables from the matched, withdrawal, control and decoder stages, including the original-checkpoint restoration flags for all three datasets |
+| `measurements` | `full` | 21 additional tables with both fixed fields and host measurements. These include the timed builds, erasure controls and training costs. |
 
-Run the compact scorer separately for Tables II–IV and the early paired controls. The full comparison skips mixed cost and measurement tables (`build`, `latency`, `cost`, `text_cost`, `neural_costs`, `neural_seeds` and `erasure`). Per-seed class counts and withdrawal statistics are checked in `pred_seeds` and `withdrawal_seeds`. The [paired gain analysis](../experiments/matched/paired_gains3.py) uses the same 5,000 draws for each program and the external control, then omits each group in turn while holding all fits fixed.
+Run the compact scorer separately for Tables II–IV and the early paired controls. The `full` and `measurements` scopes are disjoint. The latter compares 2,129 stable fields across 220 rows, including parameter counts, byte counts, results by seed and erasure diagnostics. Its [measurement checks](../checks/resources.py) require finite, nonnegative timings and memory readings, ordered intervals and consistent per-clip times. Device names and software builds can differ. The report lists all host-dependent columns excluded from numerical matching. Per-seed class counts and withdrawal statistics are checked in `pred_seeds` and `withdrawal_seeds`.
+
+The [paired gain analysis](../experiments/matched/paired_gains3.py) uses the same 5,000 draws for each program and the external control, then omits each group in turn while holding all fits fixed.
+
+## Inspect differences
+
+The comparison defaults to an absolute tolerance of $10^{-7}$. Add `--report` to keep the per-table results, including failed comparisons. Give each report a new filename. The checker reports numeric values only for public aggregate columns. It records up to 200 differences per category per table, and always counts the full set.
+
+```bash
+python -B verify.py --work ../complete-run --scope full --report ../strict.json
+python -B verify.py --work ../complete-run --scope full --fp32-diagnostics --report ../fp32.json
+```
+
+Run the commands separately. The first exits with an error if any table fails. A strict failure warrants inspection even if the second command succeeds. The optional diagnostic mode records a distinct `diagnostic` status and sets `strict_at_requested_tolerance` to false if it recognizes any of these differences.
+
+| Fields | Conditions for separate reporting |
+|---|---|
+| Gate response error E, target response and their interval endpoints in `gate` and `gate_differences` | Absolute difference at most $10^{-6}$ and identical values at the two-decimal display precision. |
+| Maximum cached versus native score deviation `delta` in `neutral_decisions` | Both maxima satisfy the original [native check](../experiments/controls/neutral5.py) of less than 0.005, with 32 checked rows and zero changed decisions each. The two maxima must differ by at most $10^{-5}$. |
+
+These reporting rules were added after a clean replay revealed small differences in continuous FP32 diagnostics. They were not used for model selection. They never apply to accuracy, F1, class counts, label changes or a missing table. The default check is unchanged. The compact scorer handles S3 separately as described in the [table index](results.md).
 
 ## Resuming and investigating differences
 

@@ -23,7 +23,21 @@ def rearrange(ds, z, tag, fold):
                 if ds != "mvsam" or np.all(g[order] != g[other]):
                     break
             else:
-                raise RuntimeError("Could not separate duplicate components")
+                # Historical MVSA-Multiple fallback. Shuffle whole duplicate groups,
+                # then rotate past the largest one to prevent within-group matches.
+                assert ds == "mvsam"
+                groups, inv, counts = np.unique(
+                    g[b], return_inverse=True, return_counts=True
+                )
+                largest = int(max(counts))
+                assert 2 * largest <= len(b)
+                ranks = draw.permutation(len(groups))[inv.reshape(-1)]
+                u = draw.permutation(len(b))
+                order = b[u[np.argsort(ranks[u], kind="stable")]]
+                other = np.roll(
+                    order, int(draw.integers(largest, len(b) - largest + 1))
+                )
+                assert np.all(g[order] != g[other])
             J[r, order] = other
     assert np.all(buckets[J] == buckets)
     assert (np.sort(J, 1) == np.arange(N)[None, :]).all()

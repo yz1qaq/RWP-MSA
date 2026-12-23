@@ -106,7 +106,7 @@ def collect(work, with_mosei, trained):
     return output
 
 
-def compare(output, strict=False):
+def compare(output, strict=True):
     high = 0
     mae_high = 0
     total = 0
@@ -151,6 +151,8 @@ def compare(output, strict=False):
                     if not np.isfinite(error) or not within:
                         raise ValueError((name, ds, k, value, saved[k]))
                 total += 1
+    if mae_high > 1e-7:
+        print("FP32 diagnostic only. The strict comparison of S3 score MAE failed.")
     print(f"Compared {total} fields. Maximum absolute differences by field type")
     print(
         f"S3 score MAE {mae_high:.5g} (all displayed values match), other fields {high:.5g}."
@@ -173,10 +175,19 @@ def main():
     parser.add_argument(
         "--out", type=Path, help="Write the reconstructed numbers before comparing"
     )
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--strict",
+        dest="strict",
         action="store_true",
-        help="Use 1e-7 instead of 1e-6 for S3's FP32 score MAE. Both modes also check three-decimal agreement.",
+        default=True,
+        help="Use an absolute tolerance of 1e-7 for every numerical field (default).",
+    )
+    mode.add_argument(
+        "--fp32-diagnostics",
+        dest="strict",
+        action="store_false",
+        help="Report S3 score MAE differences up to 1e-6 separately when they round identically to three decimals.",
     )
     args = parser.parse_args()
     if not __debug__:

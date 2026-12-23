@@ -100,6 +100,12 @@ class Scores(unittest.TestCase):
         self.assertIn(("controls", "sims2/withdrawal"), trained)
         self.assertNotIn(("matched", "meld/latency"), full)
         self.assertNotIn(("controls", "sims2/neural_costs"), full)
+        measurements = set(verify.supplemental("measurements"))
+        self.assertEqual(len(measurements), 21)
+        self.assertFalse(measurements & full)
+        self.assertEqual(len(measurements | full), 347)
+        self.assertIn(("controls", "mosei/erasure"), measurements)
+        self.assertIn(("matched", "crema/latency"), measurements)
 
     def test_table_ids_and_real_rows(self):
         ids = w.read(w.SOURCE / "protocol/table_ids.json")
@@ -144,6 +150,7 @@ class Scores(unittest.TestCase):
                     "budgets",
                     "controls",
                     "trained",
+                    "measurements",
                     "full",
                     "qwen",
                     "decoder",

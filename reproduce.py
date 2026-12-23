@@ -23,7 +23,7 @@ EN = "bert-base-uncased"
 RAW = ["wavlm", "dino"]
 MAIN = ["sims2", "meld", "crema"]
 PROFILES = tuple(
-    "sims2 meld crema mosei folds abstract text text-tuned compact disjoint interpretability budgets timing controls trained qwen rollback full".split()
+    "sims2 meld crema mosei mvsa illustrations folds abstract text text-tuned compact disjoint interpretability budgets timing controls trained qwen rollback full".split()
 )
 
 
@@ -40,12 +40,15 @@ class Pipeline:
         if (block, script, tuple(options)) not in self.tasks:
             self.tasks.append((block, script, tuple(options)))
 
+    def prepare_sims2(self):
+        self.inputs.update([ZH, "sims.pkl", "sims2"])
+        self.add("text", "prepare_text", "sims")
+        self.add("encoder", "datasets_r2", "sims")
+        self.add("encoder", "sims2")
+
     def original(self, key):
         if key == "sims2":
-            self.inputs.update([ZH, "sims.pkl", "sims2"])
-            self.add("text", "prepare_text", "sims")
-            self.add("encoder", "datasets_r2", "sims")
-            self.add("encoder", "sims2")
+            self.prepare_sims2()
         elif key == "meld":
             self.inputs.update([EN, "meld", "csv", *RAW])
             self.add("encoder", "meld", "run")
@@ -218,6 +221,18 @@ class Pipeline:
             self.original(profile)
             if profile != "mosei":
                 self.matched(profile)
+        elif profile == "illustrations":
+            self.prepare_sims2()
+            self.add("encoder", "encoding", "open", "sims2")
+            self.add("encoder", "program_edit", "open", "sims23:standard")
+            self.add("encoder", "addresses", "open", "discover", "sims23:standard")
+        elif profile == "mvsa":
+            self.inputs.update([EN, "dino", "mvsam"])
+            self.add("encoder", "mvsa")
+            self.add("encoder", "encoding", "confirm", "mvsam")
+            self.add("encoder", "program_edit", "confirm", "mvsam3:standard")
+            self.add("encoder", "addresses", "confirm", "primary", "mvsam3:standard")
+            self.add("encoder", "reassign_r2", "confirm", "mvsam3:standard")
         elif profile == "folds":
             self.original("sims2")
             self.source("sims2_group5")
@@ -259,7 +274,14 @@ class Pipeline:
         elif profile == "rollback":
             self.off_task()
         elif profile == "full":
-            for part in ("compact", "budgets", "timing", "text-tuned", "rollback"):
+            for part in (
+                "compact",
+                "budgets",
+                "timing",
+                "text-tuned",
+                "rollback",
+                "illustrations",
+            ):
                 self.schedule(part)
             self.add("controls", "audit5")
             self.add("controls", "checkpoint_replay5")
@@ -272,6 +294,14 @@ class Pipeline:
         if script == "fetch_preserve":
             exe = os.environ.get("ARROW_PYTHON", sys.executable)
         return [exe, "-uB", str(self.root / BLOCKS[block] / (script + ".py")), *options]
+
+    @staticmethod
+    def threads(block, script, options):
+        # A timed rebuild checks the fitted coefficients bit for bit. Match the
+        # original solve in fit_encoder for v2/MELD and in matched3 for CREMA-D.
+        if script == "build3":
+            return 1 if options == ("crema",) else 2
+        return 2 if block in ("encoder", "text", "mosei", "extra") else 1
 
     def execute(self, block, script, options):
         task = "-".join((block, script, *options)).replace("/", "_")
@@ -358,12 +388,7 @@ class Pipeline:
             TMPDIR=str(base / "tmp"),
             PYTHONPATH=os.pathsep.join(paths),
         )
-        threads = (
-            "2"
-            if block in ("encoder", "text", "mosei", "extra")
-            or (script == "build3" and options[0] != "crema")
-            else "1"
-        )
+        threads = str(self.threads(block, script, options))
         for v in (
             "OPENBLAS_NUM_THREADS",
             "OMP_NUM_THREADS",

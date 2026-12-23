@@ -18,7 +18,7 @@ python3 -B verify.py --tables ../rwp-tables
 python3 -B -m unittest discover -s tests
 ```
 
-The small example uses synthetic numbers. The verifier checks the file manifest and recomputes results from **released aggregates**. It reconstructs the numerical rows for main Tables II–XI and selected supplementary Tables S2–S28 in both languages. Another 51 entries refer to the full supplement, with overlap between editions. Individual cases in selected Table S1 are excluded. The export directory must be new. Run `python3 -B verify.py` without `--tables` for a read-only check.
+The small example uses synthetic numbers. The verifier checks the file manifest and recomputes results from **released aggregates**. It reconstructs the numerical rows for main Tables II–XI and selected supplementary Tables S2–S28 in both languages. Another 51 entries refer to the full supplement, with overlap between editions. Individual cases in selected Table S1 stay private. A [separate local command](docs/experiments.md#earlier-supplementary-analyses) repeats their selection on the validation split. The export directory must be new. Run `python3 -B verify.py` without `--tables` for a read-only check.
 
 ## Rebuild a model result
 
@@ -42,7 +42,13 @@ python3 -B reproduce.py abstract --assets ../assets --work ../rwp-run
 python3 -B verify.py --work ../rwp-run --scope abstract
 ```
 
+The [complete command sequence](docs/experiments.md#full-registered-run) includes the trained baselines and decoder rollback. It checks 326 result tables and the fixed fields in 21 additional tables that also contain hardware measurements.
+
 The model pipeline never reads `reference/` to fit a program or choose its parameters. The [run guide](docs/experiments.md) covers the earlier binary and three-class experiments, layout controls, exhaustive interventions, learned baselines, Qwen3-8B and off-task rollback. There is no runtime call to a language-model service.
+
+For the earlier address and cue studies, run `score_support.py` after `disjoint` or `full`. The optional `mvsa` profile adds the MVSA-Multiple text and image control. Its archive is needed only for that profile. The [table index](docs/results.md#selected-supplement) links the local checks to the selected supplement.
+
+Add `--report ../strict.json` to the verification command to record differences by table, row and field. Use the strict result first. The [comparison guide](docs/experiments.md#inspect-differences) explains how to examine floating-point diagnostics separately. Classification counts must match.
 
 ## What to look for
 

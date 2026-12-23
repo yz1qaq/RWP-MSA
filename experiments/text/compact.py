@@ -14,8 +14,13 @@ def run(lang):
             for prompt in range(3):
                 extract(net, tokenizer, dataset, split, prompt, features=(prompt == 0))
     build_gate(net, tokenizer, datasets[0], "base")
+    # The early compact axes and validation scores were reproduced on CPU.
+    # Keep the original extraction device for test scores and later programs.
+    test_device = next(net.parameters()).device
+    net.cpu()
     for split in ("valid", "test"):
         if split == "test":
+            net.to(test_device)
             for dataset in datasets:
                 for prompt in range(3):
                     extract(

@@ -20,7 +20,7 @@ python3 -B verify.py --tables ../rwp-tables
 python3 -B -m unittest discover -s tests
 ```
 
-第一个例子用合成数字演示如何恢复单元对。第二个命令检查文件摘要，从**公开汇总结果**复算指标，并导出中英文正文表 II 至 XI 、投稿候选补充材料表 S2 至 S28，以及完整版中的 51 个表号。两版有重叠。候选版表 S1 涉及逐样本案例，未公开。导出目录须为新路径。只检查、不导出时，运行 `python3 -B verify.py` 即可。
+第一个例子用合成数字演示如何恢复单元对。第二个命令检查文件摘要，从**公开汇总结果**复算指标，并导出中英文正文表 II 至 XI、投稿候选补充材料表 S2 至 S28，以及完整版中的 51 个表号。两版有重叠。候选版表 S1 涉及逐样本案例，可以在[计算服务器上单独重建](docs/experiments.md#earlier-supplementary-analyses)，案例未上传。导出目录须为新路径。只检查、不导出时，运行 `python3 -B verify.py` 即可。
 
 ## 从输入重新运行实验
 
@@ -44,7 +44,13 @@ python3 -B reproduce.py abstract --assets ../assets --work ../rwp-run
 python3 -B verify.py --work ../rwp-run --scope abstract
 ```
 
+[完整运行步骤](docs/experiments.md#full-registered-run)覆盖梯度基线和解码器回滚。`full` 检查 326 张结果表。`measurements` 单独核对其余 21 张表中的固定字段，并检查耗时和显存记录是否合理。不同机器的实测开销可以不同。
+
 拟合程序和选取参数时都不会读取 `reference/`。本地程序无需调用大模型服务。[运行指南](docs/experiments.md)还列出二分类、三分类、混合布局、穷举恢复、梯度基线、Qwen3-8B 和非任务文本回滚实验的入口。
+
+复核早期的写入位置、混合布局和人工标注对照时，先运行 `disjoint` 或 `full`，再使用 `score_support.py`。图文对照单独使用 `mvsa`，只有这一项需要 MVSA-Multiple 原始压缩包。具体表号和入口见[补充材料对照表](docs/results.md#selected-supplement)。
+
+核对时可加 `--report ../strict.json`，保留具体差异及对应的表名、行号和字段。默认使用严格检查。少量浮点诊断值可能因设备或计算顺序变化，详见[差异核对](docs/experiments.md#inspect-differences)。分类计数必须一致。
 
 ## 关键结果
 

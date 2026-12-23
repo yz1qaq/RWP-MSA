@@ -31,10 +31,11 @@ Paths for the three standard matched evaluations use `sims2`, `meld` and `crema`
 
 ## Selected supplement
 
-The [table map](../protocol/table_ids.json) connects each published number to a stable key. Selected S1 shows individual examples and is excluded. The [early comparison exports](../checks/support.py) use the following evidence.
+The [table map](../protocol/table_ids.json) connects each published number to a stable key. The offline export starts at S2. A [separate opt-in procedure](experiments.md#earlier-supplementary-analyses) selects the two validation cases for S1 on the compute host. The [early comparison exports](../checks/support.py) use the following evidence.
 
 | Selected tables | What can be checked |
 |---|---|
+| S1 | The `illustrations` profile and [local selector](../score_support.py) check 647 validation clips, 37 corrected errors, 15 introduced errors and 7 switches between two incorrect classes. The two examples stay local. |
 | S2 | Test counts for each class. The three matched datasets use row sums of the released confusion matrices. The MVSA-M counts come from the [historical labels summary](../reference/support/mvsa_counts.csv). |
 | S3–S4 | Agreement between the external and programmed classifiers, and the difference between their fusion gains. [Local scoring](../score_compact.py) resamples each source once for all methods in a draw. The two treatment contrasts share the same 10,000 draws. Table IV uses a separate procedure. |
 | S5–S7 | [Historical addresses](../reference/support/addresses.csv) are zero-based in the CSV and one-based in S5. S6 reports a four-component response matrix. S7 checks ten mixed partitions with the same pre-restoration decisions. |
@@ -43,7 +44,9 @@ The [table map](../protocol/table_ids.json) connects each published number to a 
 | S18–S22 | Earlier cue analysis, sign agreement, the five actor-level contrasts and repair policies. The earlier v2 subset and the later matched interventions use different readouts. |
 | S23–S28 | Control comparisons, resource usage, decoder readouts, native model checks and rollback. S27 sums the 21 conditions per checkpoint. Its last column is the largest absolute logit difference in units of one millionth. |
 
-The [historical summaries](../reference/support) for MVSA-M and the earlier address, partition and human-cue studies allow S5–S7 and S18 to be checked at the aggregate level. Those experiments have no separate raw-data profile in this release. S3 and S4 can also be regenerated from locally produced model outputs with `python -B score_compact.py --work ../rwp-run --mosei`. Use `--trained` only after running the gradient comparisons.
+Use [score_support.py](../score_support.py) to rebuild the earlier addresses, response matrices, partition checks and human-cue comparisons from model outputs. The `disjoint` profile supplies the CH-SIMS v2 and MELD results. The separate `mvsa` profile supplies the MVSA-Multiple counts, addresses and cue comparisons. The scorer checks the aggregate rows against the [archived summaries](../reference/support). The earlier cue analysis uses 2,000 group bootstrap draws for intervals and 499 reassignments for the null mean. This protocol differs from the later matched evaluations.
+
+S3 and S4 can also be regenerated from locally produced model outputs with `python -B score_compact.py --work ../rwp-run --mosei`. Use `--trained` only after running the gradient comparisons.
 
 ## Trace a number
 
@@ -65,4 +68,6 @@ The [historical summaries](../reference/support) for MVSA-M and the earlier addr
 
 `verify.py` reads the public aggregates. It checks digests, recomputes selected metrics and builds the mapped table rows. `verify.py --work RUN` also compares released columns of local evaluation tables, including counts and restoration checks. The default absolute tolerance for floating-point values is $10^{-7}$. Counts are expected to agree. Do not increase the tolerance to conceal a difference in decisions.
 
-`score_compact.py` starts from locally generated prediction arrays, rebuilds early counts, external and internal readouts, paired statistics and differences between fusion gains and compares the requested fields. For the continuous score MAE in S3, the check requires both an absolute difference of at most $10^{-6}$ and the same three-decimal value. This field uses FP32 label scores before the class decision. Its maximum discrepancy is printed separately. Use `--strict` for a bound of $10^{-7}$ on that field as well. Other numerical fields keep the $10^{-7}$ bound. In particular, no decision count is rounded to pass the check. The [profile list](experiments.md) describes which components require separately obtained inputs. The offline aggregate check does not execute models or repeat timing measurements.
+`score_compact.py` starts from locally generated prediction arrays, rebuilds early counts, external and internal readouts, paired statistics and differences between fusion gains and compares the requested fields. All numerical fields use the $10^{-7}$ bound by default. S3 also requires identical three-decimal display values for the mean absolute error (MAE) of the FP32 label scores. If this comparison fails, check whether the compact axes were computed on the CPU. The optional `--fp32-diagnostics` flag reports MAE differences up to $10^{-6}$ separately if the displayed values agree. This flag does not change the requirements for any decision or class count. The [profile list](experiments.md) describes which components require separately obtained inputs. The offline aggregate check does not execute models or repeat timing measurements.
+
+The `full` and `measurements` checks together cover all 347 CSVs in the matched, withdrawal, control and decoder folders. The other 19 CSVs are early text and supporting records. `score_compact.py` checks the fields required for the numbered comparisons, including the two MOSEI fusion contrasts. `score_support.py` handles the eight address, partition, count and cue tables. Some early files contain additional exploratory rows for other prompts, heads and layer experiments. Those rows are archived for inspection and fall outside the model checks.

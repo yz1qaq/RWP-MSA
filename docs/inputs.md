@@ -53,6 +53,7 @@ An existing file with a different digest must be investigated. In particular, co
 | CH-SIMS v2 | `sims2/meta.csv` and `sims2/unaligned.pkl`, plus the v1 file | [CH-SIMS v2 project](https://github.com/thuiar/CH-SIMS-v2). The [alignment check](../experiments/encoder/sims2.py) matches video and clip keys before checking annotations and splits. |
 | MELD | `meld/MELD.Raw.tar.gz` and `csv/{train,dev,test}_sent_emo.csv` | [MELD](https://github.com/declare-lab/MELD). Keep the media archive intact. Use the three-way sentiment labels. The [loader](../experiments/encoder/meld.py) matches clips, decodes media and retains errors for audit. |
 | CREMA-D | `crema/CREMA-D.zip`, `catalog/git.json` and the five files in `git/` | Review the [CREMA-D project instructions](https://github.com/CheyneyComputerScience/CREMA-D) and obtain authorized access. The archive file order and directory labels do not define our split. See below. |
+| MVSA-Multiple (optional) | `mvsam/MVSA-multiple.zip` | The [pinned archive](https://huggingface.co/datasets/yiming-l21/MVSA-M/tree/b7b0cd7fbf3dbfbd165bdf3517e41e5778ea77a0) is used only for `mvsa`. Leave it compressed. |
 | Plain-text retention | `preserve_en.parquet` and `preserve_zh.parquet` | The validation shards of [WikiText-2 raw](https://huggingface.co/datasets/Salesforce/wikitext) and [CLUE TNEWS](https://huggingface.co/datasets/clue/clue). Text columns are `text` and `sentence` respectively. |
 
 Upstream packaging can change. The data repository names in the listing describe the versions whose bytes match this study. They do not replace the originating projects' access conditions. Use trusted original sources and verify digests before loading any serialized input, particularly pickle and PyTorch binary files.
@@ -64,6 +65,12 @@ A complete `mosei.pkl` with the pinned SHA-256 works on its own. For a split dis
 ```bash
 python3 -B inputs.py compact --assets ../assets --join-mosei
 ```
+
+### Optional text and image control
+
+The [MVSA-Multiple reader](../experiments/encoder/mvsa.py) checks 19,600 label records before image decoding. It joins records with identical image bytes or matching normalized text of at least four characters. A connected component stays in one split. The two modalities receive separate majority votes. When both votes exist and have no opposite polarity, the sign of their sum defines the three-class proxy. Ties and conflicts provide no training target. Opposite votes are retained for the cue-direction test. The zero sentinel outside the proxy mask is never a neutral target.
+
+Use `python3 -B inputs.py mvsa --list` to inspect the revision and filenames. BERT base uncased and DINOv2 small are shared with other profiles. Relative to `full`, the only additional input is the 945,326,976-byte ZIP file.
 
 ### CREMA-D provenance
 
@@ -89,7 +96,8 @@ For any profile, `--fetch-models` requests only the models it needs. No dataset 
 
 | Profile | Digest-checked files | Approximate total input size |
 |---|---:|---:|
-| `sims2` | 10 | 4.90 GiB |
+| `mvsa` | 8 | 1.37 GiB |
+| `sims2` or `illustrations` | 10 | 4.90 GiB |
 | `compact` | 17 | 15.17 GiB |
 | `abstract` | 30 | 17.84 GiB |
 | `interpretability` | 41 | 18.14 GiB |
