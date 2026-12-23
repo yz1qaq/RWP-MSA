@@ -59,10 +59,25 @@ def check_files():
     )
 
 
-def compare(a, b, tolerance):
+def compare(a, b, tolerance, *, exclude_qwen=False):
     """Test the released columns in file order. Generated private columns are ignored."""
     x, y = claims.read(a), claims.read(b)
-    if len(x) != len(y) or not x or not set(x[0]) <= set(y[0]):
+    if exclude_qwen:
+        # Only the source contains the decoder rows in the encoder-only profile.
+        x = [
+            r
+            for r in x
+            if not any(
+                r.get(field, "").startswith("qwen_")
+                for field in ("model", "first", "second")
+            )
+        ]
+    if (
+        len(x) != len(y)
+        or not x
+        or not set(x[0]) <= set(y[0])
+        or any(None in row or None in row.values() for row in y)
+    ):
         raise ValueError(f"Unexpected shape in {b}")
     offset = 0.0
     problems = []
@@ -92,6 +107,15 @@ def compare_run(work, scope, tol):
     targets = (
         claims.DOMAINS if scope in ("abstract", "disjoint", "budgets") else [scope]
     )
+    if scope in ("controls", "trained", "full"):
+        if scope == "full":
+            for key in claims.DOMAINS:
+                receipt = json.loads(
+                    (work / "matched/outputs" / key / "matched.json").read_text()
+                )
+                if receipt.get("original_restored") is not True:
+                    raise ValueError(f"Restoration check failed for {key}")
+        return score_tables(work, list(supplemental(scope)), scope, tol)
     if scope not in ("folds", "decoder", "qwen"):
         for k in targets:
             model = claims.corpus(k, work)
@@ -200,13 +224,83 @@ def compare_run(work, scope, tol):
         inventory.extend(
             ("decoder", p.stem) for p in sorted((REFERENCE / "decoder").glob("*.csv"))
         )
+    score_tables(work, inventory, scope, tol)
+
+
+def supplemental(scope):
+    """Map additional run profiles to the deterministic tables produced by each."""
+    if scope == "full":
+        # The compact tables have a separate raw array scorer. Cost records include
+        # host measurements. Run times and memory use are not equality targets.
+        excluded = {
+            "matched": {"build", "latency"},
+            "withdrawal": set(),
+            "controls": {
+                "cost",
+                "text_cost",
+                "neural_costs",
+                "neural_seeds",
+                "erasure",
+            },
+            "decoder": set(),
+        }
+        for stage, omit in excluded.items():
+            folder = REFERENCE / stage
+            for file in sorted(folder.rglob("*.csv")):
+                if file.stem not in omit:
+                    yield stage, file.relative_to(folder).with_suffix("").as_posix()
+        return
+    # Do not read target values from a generated directory when defining the scope.
+    for key in (
+        "inputs",
+        "fold_inputs",
+        "prompt_decisions",
+        "prompt_differences",
+        "prompt_native",
+        "prompt_responses",
+    ):
+        yield "controls", key
+    for dataset in ("sims2", "meld", "mosei"):
+        yield "controls", dataset + "/programs"
+        if scope == "trained":
+            for table in (
+                "pred_seeds",
+                "decisions",
+                "differences",
+                "withdrawal",
+                "withdrawal_seeds",
+                "response_rms",
+            ):
+                yield "controls", dataset + "/" + table
+            if dataset != "mosei":
+                for table in ("fold_decisions", "fold_seeds", "fold_paired"):
+                    yield "controls", dataset + "/" + table
+
+
+def score_tables(work, inventory, scope, tol):
     if not inventory or len(inventory) != len(set(inventory)):
         raise ValueError("Missing or duplicate verification targets")
     high = 0.0
+    errors = []
     for stage, rel in inventory:
         src = REFERENCE / stage / (rel + ".csv")
         dst = work / stage / "tables" / (rel + ".csv")
-        high = max(high, compare(src, dst, tol))
+        standalone = False
+        if scope == "trained" and rel.startswith("sims2/fold_"):
+            single = dst.with_name("trained_" + dst.name)
+            if single.exists():
+                dst = single
+                standalone = True
+        try:
+            high = max(high, compare(src, dst, tol, exclude_qwen=standalone))
+        except (OSError, ValueError) as exc:
+            errors.append(str(exc))
+    if errors:
+        raise ValueError(
+            f"{len(errors)} of {len(inventory)} tables failed. "
+            + "\n"
+            + "\n".join(errors)
+        )
     print(f"Compared {len(inventory)} tables. Maximum absolute discrepancy {high:.3g}.")
 
 
@@ -232,6 +326,9 @@ def main():
             "abstract",
             "disjoint",
             "budgets",
+            "controls",
+            "trained",
+            "full",
             "qwen",
             "decoder",
         ],

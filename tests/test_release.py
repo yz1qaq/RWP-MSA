@@ -69,6 +69,38 @@ class Scores(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify.compare(a, b, 1e-7)
 
+    def test_standalone_folds_exclude_only_decoder_references(self):
+        with tempfile.TemporaryDirectory() as directory:
+            a, b = [Path(directory) / p for p in ("ref.csv", "local.csv")]
+            header = "first,second,n,acc\n"
+            main = "lora,dedicated,100,80.5\n"
+            decoder = "lora,qwen_fp32last,100,70.5\n"
+            a.write_text(header + main + decoder)
+            b.write_text(header + main)
+            self.assertEqual(verify.compare(a, b, 0, exclude_qwen=True), 0)
+            with self.assertRaises(ValueError):
+                verify.compare(a, b, 0)
+            for altered in (
+                main + decoder,
+                main.replace("80.5", "80.55"),
+                main.replace("lora", "other"),
+                "",
+            ):
+                b.write_text(header + altered)
+                with self.assertRaises(ValueError):
+                    verify.compare(a, b, 1e-7, exclude_qwen=True)
+
+    def test_extended_coverage(self):
+        controls, trained, full = (
+            set(verify.supplemental(s)) for s in ("controls", "trained", "full")
+        )
+        self.assertTrue(controls < trained < full)
+        self.assertEqual(tuple(map(len, (controls, trained, full))), (9, 33, 326))
+        self.assertIn(("matched", "paired_gains"), full)
+        self.assertIn(("controls", "sims2/withdrawal"), trained)
+        self.assertNotIn(("matched", "meld/latency"), full)
+        self.assertNotIn(("controls", "sims2/neural_costs"), full)
+
     def test_table_ids_and_real_rows(self):
         ids = w.read(w.SOURCE / "protocol/table_ids.json")
         self.assertEqual(len(ids), 88)
@@ -110,6 +142,9 @@ class Scores(unittest.TestCase):
                     "abstract",
                     "disjoint",
                     "budgets",
+                    "controls",
+                    "trained",
+                    "full",
                     "qwen",
                     "decoder",
                 ):
@@ -187,6 +222,9 @@ class Protocol(unittest.TestCase):
                 self.assertTrue(first < i < last)
         self.assertLess(pos("matched", "human3", "crema"), pos("matched", "primary3"))
         self.assertLess(pos("controls", "geometry5"), pos("controls", "residual5"))
+        self.assertLess(
+            pos("matched", "stats3", "crema_transfer"), pos("matched", "paired_gains3")
+        )
         self.assertLess(
             pos("controls", "qwen_program5"), pos("controls", "qwen_diagnostics5")
         )

@@ -111,6 +111,7 @@ class Pipeline:
             self.matched(key)
         self.add("matched", "human3", "sims2_new5")
         self.add("matched", "balance3")
+        self.add("matched", "paired_gains3")
         self.add("controls", "geometry5")
         self.add("controls", "residual5")
         self.add("controls", "ratings5")

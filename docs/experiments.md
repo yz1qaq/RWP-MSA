@@ -95,13 +95,28 @@ python -B inputs.py full --assets ../assets --verify
 python -B reproduce.py full --plan
 python -B reproduce.py full --assets ../assets --work ../complete-run \
   --decoder-python "$DECODER_PYTHON"
-python -B verify.py --work ../complete-run --scope budgets
-python -B verify.py --work ../complete-run --scope qwen
-python -B verify.py --work ../complete-run --scope decoder
+python -B verify.py --work ../complete-run --scope full
 python -B score_compact.py --work ../complete-run --mosei --trained
 ```
 
 For the specific decoder experiments, substitute `qwen` or `rollback` for `full`. The training-free encoder work can run with the encoder interpreter alone. The `budgets` verifier includes the `abstract` and `disjoint` tables. The `decoder` check expects the tables from a `rollback` or `full` run. Full coverage here refers to the released model profiles. The [evidence map](results.md) distinguishes them from the numerical table exporter and from the complete internal study archive.
+
+## Comparing a new run
+
+Use `python -B verify.py --work PATH --scope NAME` after the corresponding profile. A scope selects the reference columns to compare. Scopes overlap, so their table counts cannot be added.
+
+| Scope | Required run | Coverage |
+|---|---|---|
+| `abstract` | `abstract` | 44 tables across the three standard settings and five video-disjoint folds |
+| `disjoint` | `disjoint` | 55 tables including the screened subset and episode folds |
+| `budgets` | `budgets` | 103 tables including searches, response diagnostics and withdrawal rules |
+| `controls` | `controls` | 9 tables on input alignment, folds, prompts and forward-only programs |
+| `trained` | `trained` or `full` | 33 tables including decisions, paired effects, response errors, training seeds and held-out sources. For a standalone run only encoder rows of the joint v2 fold tables are expected. |
+| `qwen` | `qwen` | Decoder precision, label choices, native replay and v2 decoder folds |
+| `decoder` | `rollback` | Background text, restored logits, controls and paired contrasts |
+| `full` | `full` | 326 tables from the matched, withdrawal, control and decoder stages, including the original-checkpoint restoration flags for all three datasets |
+
+Run the compact scorer separately for Tables II–IV and the early paired controls. The full comparison skips mixed cost and measurement tables (`build`, `latency`, `cost`, `text_cost`, `neural_costs`, `neural_seeds` and `erasure`). Per-seed class counts and withdrawal statistics are checked in `pred_seeds` and `withdrawal_seeds`. The [paired gain analysis](../experiments/matched/paired_gains3.py) uses the same 5,000 draws for each program and the external control, then omits each group in turn while holding all fits fixed.
 
 ## Resuming and investigating differences
 
