@@ -1,6 +1,6 @@
 # Reversible Weight Programming for Multimodal Sentiment Analysis in Pretrained Language Models
 
-[中文说明](README.zh-CN.md) · [Method](docs/method.md) · [Inputs](docs/inputs.md) · [Runs](docs/experiments.md) · [Tables and evidence](docs/results.md)
+[中文说明](README.zh-CN.md) · [Method](docs/method.md) · [Prompts](docs/prompts.md) · [Inputs](docs/inputs.md) · [Runs](docs/experiments.md) · [Tables and evidence](docs/results.md)
 
 **Can two programs make the same predictions but respond differently when two feed-forward units are restored?** This repository contains the experiments used to test that question. A supervised rule is fitted to frozen representations using forward probes and linear solves. The program writes its contributions into pairs of pretrained feed-forward units. A saved copy of each overwritten row, bias and column makes it possible to restore selected pairs or undo the whole intervention.
 

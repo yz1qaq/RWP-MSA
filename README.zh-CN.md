@@ -1,6 +1,6 @@
 # 面向多模态情感分析的预训练语言模型可逆权重编程
 
-[English](README.md) · [方法与指标](docs/method.md) · [数据与模型](docs/inputs.md) · [运行指南](docs/experiments.md) · [表格与证据](docs/results.md)
+[English](README.md) · [方法与指标](docs/method.md) · [提示词](docs/prompts.md) · [数据与模型](docs/inputs.md) · [运行指南](docs/experiments.md) · [表格与证据](docs/results.md)
 
 **两个模型对每条输入的预测都一样，恢复两个前馈单元后，它们还能同样准确地撤销视觉对情感极性的影响吗？** 这组实验通过改变权重的写入位置来回答这个问题。
 
