@@ -4,6 +4,15 @@
 
 **Follow-up templates.** The [template code](../followup/addon/code/templates8.py) contains the additional prompt conditions. See [the experimental plan](../followup/addon/design.md) for their roles. Task suffixes are distinct from research instructions.
 
+## Image–text and decoder prompts in v1.3.0
+
+[Runtime prompts](../native/protocol/prompts.json) preserves the two English question prefixes, the image description instruction and the five Chinese suffixes. The strings are extracted from the released programs. They contain no example text or images. Access to an authoring assistant is unnecessary for evaluation.
+
+- [Qwen3-VL sentiment](../native/code/native.py) uses the model's chat template. The user content starts with an image when present. Append the post directly after the final space in the chosen prefix. The newline before `Post: ` is literal. Gray keeps the image slot and uses RGB (128, 128, 128). No image omits the slot. The text is unchanged. In particular, the rewritten question still mentions the image. Q2 reuses the edit fitted with Q1.
+- [Text processing](../native/code/data.py) removes nulls and collapses whitespace. The separate duplicate key uses normalized text for grouping. Preserve the actual post for model input. [Exchanges](../native/code/exchange.py) change the photo while keeping the same post text and question.
+- [Image descriptions](../native/code/captions.py) use no post text. A fixed seed selects one subset of 128 images from group representatives. Greedy decoding allows up to 16 new tokens. This check measures changes in output.
+- [Qwen3-8B](../native/code/qprobe.py) keeps the original prefix tokens. The suffix is tokenized separately, without special tokens. Punctuation and label order distinguish several prompts. The two decoders have different readout strings. Qwen3-VL reads `negative`, `neutral`, `positive` with IDs 42224, 59568 and 30487 and no leading spaces.
+
 ## What reaches the model
 
 The [sentiment strings](../protocol/prompts_sentiment.json) and the [plain-text protocol](../protocol/prompts_plain_text.json) are the machine-readable records. Leading spaces, the initial newline of the English decoder suffix and the Chinese full stop matter. The masked encoders use one mask. The causal model reads the next-token logits at the suffix boundary with no sampling. Plain text uses no suffix or chat template.

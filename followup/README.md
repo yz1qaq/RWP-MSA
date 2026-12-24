@@ -1,4 +1,6 @@
-# Reproducing the paper
+# Reproducing the controlled experiments
+
+This guide preserves the v1.2.0 numbering. Use the [current results index](../native/results.md) and [extended replay](../native/README.md) for the later experiments.
 
 [Overview](../README.md) · [中文概览](../README.zh-CN.md) · [Calibration and layout protocol](addon/README.md) · [Base environments](../docs/experiments.md) · [Inputs](../docs/inputs.md)
 

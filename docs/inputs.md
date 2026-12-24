@@ -2,7 +2,7 @@
 
 [English overview](../README.md) · [中文概览](../README.zh-CN.md) · [Run guide](experiments.md)
 
-Run these commands on the **compute host**. Choose the profile first. The tab-separated list gives each local filename, expected digest, upstream project, revision and path. A listing never downloads a file.
+Run these commands on the **compute host**. Choose the profile first. The `inputs.py` profiles cover the original experiments. For the independent Qwen3-VL run, use the [native instructions](../native/README.md#native-model-run) and [15 required files](../native/protocol/inputs.json). Skip the CH-SIMS v2 entry in that manifest for this run. The tab-separated list gives each local filename, expected digest, upstream project, revision and path. A listing never downloads a file.
 
 ```bash
 python3 -B inputs.py sims2 --list
@@ -53,7 +53,7 @@ An existing file with a different digest must be investigated. In particular, co
 | CH-SIMS v2 | `sims2/meta.csv` and `sims2/unaligned.pkl`, plus the v1 file | [CH-SIMS v2 project](https://github.com/thuiar/CH-SIMS-v2). The [alignment check](../experiments/encoder/sims2.py) matches video and clip keys before checking annotations and splits. |
 | MELD | `meld/MELD.Raw.tar.gz` and `csv/{train,dev,test}_sent_emo.csv` | [MELD](https://github.com/declare-lab/MELD). Keep the media archive intact. Use the three-way sentiment labels. The [loader](../experiments/encoder/meld.py) matches clips, decodes media and retains errors for audit. |
 | CREMA-D | `crema/CREMA-D.zip`, `catalog/git.json` and the five files in `git/` | Review the [CREMA-D project instructions](https://github.com/CheyneyComputerScience/CREMA-D) and obtain authorized access. The archive file order and directory labels do not define our split. See below. |
-| MVSA-Multiple (optional) | `mvsam/MVSA-multiple.zip` | The [pinned archive](https://huggingface.co/datasets/yiming-l21/MVSA-M/tree/b7b0cd7fbf3dbfbd165bdf3517e41e5778ea77a0) is used only for `mvsa`. Leave it compressed. |
+| MVSA-Multiple (image experiments) | `mvsam/MVSA-multiple.zip` | The [pinned archive](https://huggingface.co/datasets/yiming-l21/MVSA-M/tree/b7b0cd7fbf3dbfbd165bdf3517e41e5778ea77a0) is shared by the early `mvsa` experiment and the native Qwen3-VL profile. Leave it compressed. |
 | Plain-text retention | `preserve_en.parquet` and `preserve_zh.parquet` | The validation shards of [WikiText-2 raw](https://huggingface.co/datasets/Salesforce/wikitext) and [CLUE TNEWS](https://huggingface.co/datasets/clue/clue). Text columns are `text` and `sentence` respectively. |
 
 Upstream packaging can change. The data repository names in the listing describe the versions whose bytes match this study. They do not replace the originating projects' access conditions. Use trusted original sources and verify digests before loading any serialized input, particularly pickle and PyTorch binary files.
@@ -67,6 +67,8 @@ python3 -B inputs.py compact --assets ../assets --join-mosei
 ```
 
 ### Optional text and image control
+
+The following profile is the earlier encoder control. For Qwen3-VL use the [native model manifest and workflow](../native/README.md#native-model-run). The original MVSA-Multiple archive is shared by both.
 
 The [MVSA-Multiple reader](../experiments/encoder/mvsa.py) checks 19,600 label records before image decoding. It joins records with identical image bytes or matching normalized text of at least four characters. A connected component stays in one split. The two modalities receive separate majority votes. When both votes exist and have no opposite polarity, the sign of their sum defines the three-class proxy. Ties and conflicts provide no training target. Opposite votes are retained for the cue-direction test. The zero sentinel outside the proxy mask is never a neutral target.
 
@@ -92,7 +94,7 @@ The [audit](../experiments/matched/crema.py) verifies archive members against th
 | `distil` and `electra` | [DistilBERT](https://huggingface.co/distilbert/distilbert-base-uncased) and [ELECTRA small generator](https://huggingface.co/google/electra-small-generator) |
 | `Qwen3-8B` | [Qwen3-8B at the study revision](https://huggingface.co/Qwen/Qwen3-8B/tree/2069b3fae1114555f3c020c81410e51fa0f656f2). The tokenizer configuration at this revision matters. |
 
-For any profile, `--fetch-models` requests only the models it needs. No dataset is fetched automatically. A file with a 64-digit digest uses SHA-256. A 40-digit value is an upstream Git blob identifier, including the Git object header. The CREMA-D tree is checked for the expected revision and completeness, then used for the member checks. See [core input digests](../protocol/core.json), [input revisions](../protocol/core_sources.json) and [workspace validation](../workspace.py).
+For each `inputs.py` profile, `--fetch-models` requests only the models used by that profile. The `mvsa` command does not download Qwen3-VL. No dataset is fetched automatically. A file with a 64-digit digest uses SHA-256. A 40-digit value is an upstream Git blob identifier, including the Git object header. The CREMA-D tree is checked for the expected revision and completeness, then used for the member checks. See [core input digests](../protocol/core.json), [input revisions](../protocol/core_sources.json) and [workspace validation](../workspace.py).
 
 | Profile | Digest-checked files | Approximate total input size |
 |---|---:|---:|
@@ -102,5 +104,7 @@ For any profile, `--fetch-models` requests only the models it needs. No dataset 
 | `abstract` | 30 | 17.84 GiB |
 | `interpretability` | 41 | 18.14 GiB |
 | `full` | 59 | 46.65 GiB |
+
+The independent native profile uses 14 model files (16.34 GiB) and the original compressed MVSA-Multiple archive (0.88 GiB). If the archive is already present and passes the digest check, reuse it. The `full` total above covers the original experiments only.
 
 Sizes exclude the tree metadata, optional unjoined fragments, Python environments and generated outputs. The `full` input count includes the joined MOSEI file once. Some historical manifests contain optional entries for earlier exploratory analyses. Only the groups printed for the requested profile are required.

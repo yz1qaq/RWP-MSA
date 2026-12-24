@@ -140,7 +140,7 @@ def main():
         result = headline()
         print("Using the released aggregates.")
     check(result["standard_clips"] == followup["performance"]["standard_clips"], "Inconsistent samples")
-    print("\nCurrent paper · standard splits · VP error (%)")
+    print("\nControlled programs · standard splits · VP error (%)")
     print("Dataset     Clips Eligible  Dedicated Mixed median")
     for r in result["standard"]:
         print(f"{r['dataset']:<10} {r['clips']:>6} {r['eligible']:>8} "
@@ -162,7 +162,7 @@ def main():
                 json.dump(obj, file, indent=2, sort_keys=True, allow_nan=False)
                 file.write("\n")
         run(FOLLOW / "points.py", dest / "figures", *(["--replay", replay] if replay else []))
-        print("Wrote JSON reports and the plotted data for Figures 6 and 8 to", dest)
+        print("Wrote JSON reports and the original plot data (v1.2.0 Figures 6 and 8) to", dest)
 
 
 if __name__ == "__main__":

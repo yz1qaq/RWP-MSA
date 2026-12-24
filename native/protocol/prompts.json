@@ -1,0 +1,56 @@
+{
+  "Qwen3-VL-8B-Instruct": {
+    "sentiment": {
+      "prefixes": {
+        "Q1": "What sentiment does this post express? Reply with just one word: negative, neutral, or positive.\nPost: ",
+        "Q2": "Read the post and its image. Classify the sentiment as negative, neutral, or positive. Answer with one word.\nPost: "
+      },
+      "append": "Append the cleaned post text directly to each prefix, with no further delimiter.",
+      "readout": {
+        "negative": 42224,
+        "neutral": 59568,
+        "positive": 30487
+      },
+      "images": {
+        "joint": "source RGB image",
+        "gray": [
+          128,
+          128,
+          128
+        ],
+        "noimage": "omit image item"
+      },
+      "side": 256,
+      "batch": 16,
+      "padding_side": "left",
+      "transfer": "Reuse Q1 column edits for Q2, including the literal image reference when the image is omitted."
+    },
+    "description": {
+      "text": "Describe the picture in one sentence.",
+      "append_post": false,
+      "do_sample": false,
+      "max_new_tokens": 16,
+      "seed_for_group_selection": 260913,
+      "images": 128
+    },
+    "message": {
+      "role": "user",
+      "ordered_content": [
+        "image when present",
+        "text"
+      ],
+      "tokenize": false,
+      "add_generation_prompt": true
+    }
+  },
+  "Qwen3-8B": {
+    "Chinese_suffixes": {
+      "original": "。评价等级（差、中、好）：",
+      "reorder": "。评价等级（好、中、差）：",
+      "sentiment": "。情感倾向（差、中、好）：",
+      "punctuation": "。评价等级（差、中、好）:",
+      "natural": "。请用差、中或好评价这段话。答案是"
+    },
+    "composition": "Strip the original suffix token IDs and append the new suffix token IDs encoded without special tokens."
+  }
+}

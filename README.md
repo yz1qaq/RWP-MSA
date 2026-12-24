@@ -1,25 +1,44 @@
 # Reversible Weight Programming for Multimodal Sentiment Analysis in Pretrained Language Models
 
-[中文说明](README.zh-CN.md) · [Reproduce the paper](followup/README.md) · [Input files](docs/inputs.md) · [Environments](docs/experiments.md) · [Prompts](docs/prompts.md) · [Method](docs/method.md)
+[中文说明](README.zh-CN.md) · [Native edits](native/README.md) · [Control experiments](followup/README.md) · [Paper index](native/results.md) · [Input files](docs/inputs.md) · [Environments](docs/experiments.md) · [Prompts](docs/prompts.md) · [Method](docs/method.md)
 
-**Can two programs agree on every class prediction and still respond differently when two units are restored?** This repository tests that question by writing the same fitted sentiment rule into different groups of existing feed-forward units. A dedicated pair carries a single modality and contrast. Mixed pairs share acoustic and visual coordinates. The intervention restores the saved input rows, biases and output columns and clears the added inputs to those units.
+**When can one change to a sentiment score be undone without losing another?** The controlled experiment writes a fixed sentiment rule into existing feed-forward units of pretrained encoders. The native experiment changes selected columns in Qwen3-VL to approximate the effects of replacing or omitting an image. Both keep the pretrained model outside backpropagation.
 
-Version **v1.2.0** includes the [calibration and layout experiments](followup/addon), [pair assignments](followup/pairs), [controlled transfers and placement tests](followup/transfer), [decoder controls](followup/addon/code/q8eval.py), their protocols and the aggregate measurements. The encoder rule uses supervised fits on frozen features and no encoder backpropagation. Speech and vision require input projections. The LoRA, fine-tuning and learned fusion comparisons use gradients.
+**v1.3.0** adds [native column edits](native/code/fit.py), a [bound over all subsets](native/code/bound.py), [full BF16 inference](native/code/forward.py), [paired image exchanges](native/code/exchange.py), [text decoder generation](native/code/qprobe.py) and [temporal comparisons](native/code/temporal.py). It keeps the [earlier calibration, layout and transfer controls](followup/README.md). The controlled classifier uses supervised fits and additional speech and vision projections. Separately trained comparisons use gradients.
+
+The [repeated-fit comparison](native/results.md#repeatability) records variation in the trained sequence control. A strict model replay reports those differences even when the aggregate-only checks pass.
 
 ## Check the main claims on a CPU
 
 Use standard Python 3.10+ without `-O`. After cloning, the following checks work offline with no dataset, model, API account or extra Python package. The output directory must be new. Omit `--out` for a read-only check.
 
 ```bash
-git clone --branch v1.2.0 https://github.com/yz1qaq/RWP-MSA.git
+git clone --branch v1.3.0 https://github.com/yz1qaq/RWP-MSA.git
 cd RWP-MSA
 python3 -B paper.py --out ../rwp-report
+python3 -B native/article.py --out ../rwp-article
+python3 -B native/figure_data.py --out ../rwp-plots
+python3 -B native/audit.py --out ../rwp-native-report
 python3 -B -m unittest discover -s tests
 ```
 
-[paper.py](paper.py) checks digests and runs both aggregate verifiers. It reconstructs headline comparisons from the axis and fold records. The output contains `headline.json`, `followup.json`, `figures/figure6.csv` and `figures/figure8.tsv`. The [small pair example](examples/pairs.py) uses synthetic inputs. The [model workflow](followup/README.md#model-replay) regenerates predictions and bootstrap inputs on a compute host.
+[Export the article tables](native/article.py) to compare the rounded values. Table II has separate CSV files for its two panels. [The map](native/results.md) identifies which rows are recomputed and which reuse archived measurements.
+
+[Plot data](native/figure_data.py) gives all 32 point estimates and paired intervals in Figures 4 and 5. Figure 6 reuses `rwp-report/figures/figure8.tsv`, which keeps its original filename.
+
+The [controlled audit](paper.py) reconstructs the encoder comparisons. The [native audit](native/audit.py) checks the new results and exports `native.csv`, including model conditions, restoration errors, intervals and lower bounds. The [small example](examples/pairs.py) uses synthetic inputs.
 
 ### What the measurements mean
+
+| 4,088 Qwen3-VL posts, Q1 | Fit error | Worst restoration by copying | Worst restoration by coefficient rewrite |
+|---|---:|---:|---:|
+| Gray, separate | 53.22% | 2.49% | — |
+| Gray, joint | 52.55% | 19.18% | 2.45% |
+| No image, separate | 71.93% | 3.21% | — |
+| No image, joint | 70.93% | 20.24% | 3.20% |
+
+Within each reference the two programs modify the same 64 columns. Fit error is relative to the input intervention. Restoration error is relative to the change actually written. The last column uses both coefficients to rebuild new weights. A dash means the control was run only for the joint fit.
+
 
 | Standard split | Clips | Eligible for response probes | Dedicated VP error | Median mixed VP error |
 |---|---:|---:|---:|---:|
@@ -36,10 +55,10 @@ python3 -B -m unittest discover -s tests
 
 1. Obtain inputs on the compute host using the [input manifest and access instructions](docs/inputs.md). Create the [encoder and decoder environments](docs/experiments.md#environments). Keep assets and run directories outside this checkout.
 2. Follow the [complete sequence](followup/README.md#model-replay) for the base run, analytic calibration, disjoint assignments, transfer, placement and matched controls. Inspect the plan with `python3 -B reproduce.py full --plan` and `bash followup/replay_all.sh --plan`. The optional [image–text and example checks](docs/experiments.md#earlier-supplementary-analyses) run separately.
-3. Compare regenerated results with the released tables. To compute the headline and Figures 6 and 8 from your own completed workspace, run `python3 -B paper.py --replay "$OUT" --out ../local-report`. Keep each run and its diagnostic reports. Resource measurements, low-precision outputs and statistical estimates have different comparison rules.
+3. For Qwen3-VL, complete the [independent VL workflow](native/README.md#native-model-run). After the earlier controlled run, the [additional checks](native/README.md#additional-controlled-checks) reuse its states. Keep each run in its own directory. Compare results with `native/audit.py` using the corresponding `--native-run` or `--controlled-run` option.
 
 ## Which version produced a number?
 
-[The paper guide](followup/README.md) maps the current results and supplementary table numbers to files. The [v1.1.0 snapshot](https://github.com/yz1qaq/RWP-MSA/tree/v1.1.0) remains available. `verify.py --tables` and the [base index](docs/results.md) keep the earlier numbering and finite-difference controls. Their video-disjoint gains of 2.80 and 3.29 points use a different text-only score. The `abstract` profile name is also historical. Use `paper.py` for the present headline results.
+Use the [current index](native/results.md) for figures and tables. The [v1.2.0 workflow](followup/README.md) retains its old numbering, including `figure6.csv` and `figure8.tsv`. In [v1.1.0](https://github.com/yz1qaq/RWP-MSA/tree/v1.1.0) the video-disjoint gains of 2.80 and 3.29 points use a finite-difference text score. One near-tied text prediction changes with analytic calibration. The `abstract` profile name also refers to an earlier experiment.
 
 Raw dataset records, transcripts, media, model weights, fitted patches, per-example outputs and manuscript sources are excluded. All model evaluations run without a language-model API. Original code and instructions are publicly available for inspection. No additional license is granted. Third-party materials retain their own terms.
