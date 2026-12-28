@@ -4,7 +4,7 @@ These identifiers refer to the revised article and its two-column companion. An 
 
 Run `python3 -B native/article.py --out ../rwp-article` from the project root. This writes ten CSV files for nine tables, with separate panels for II. It reconstructs I, III, IV, VI and VII from per-layout, per-axis and native-model records. For II, V, VIII and IX it extracts the previously checked cells in `followup/tables/IX.csv` through `XII.csv`. The three whole-modality entries for pooled MAG are inapplicable to selective restoration. They are shown as dashes in VIII. The earlier measurements remain in the source file. Percentages keep the precision used in the article. Group intervals are read from saved results.
 
-Run `python3 -B native/figure_data.py --out ../rwp-plots` for Figures 4 and 5. Add `--native-run "$VL_RUN"` to use a complete private replay. `NativeEdit.csv` gives the fit and larger restoration error for each reference, prompt and 64-column assignment. `PhotoOrder.csv` gives the response and restoration errors in percent (panel B) and paired differences in agreement in percentage points (panel C). The panels use different comparisons. Figure 6 uses `figures/figure8.tsv` from the directory written by `paper.py --out`.
+Run `python3 -B native/figure_data.py --out ../rwp-plots` for Figure 5 and companion Figure S1 (full Figure S9). Figure 4 uses [48 path rows](../sharing/data/paths.csv) and [the plot generator](../sharing/figure.py). Add `--native-run "$VL_RUN"` to use a complete private replay. `NativeEdit.csv` gives the fit and larger restoration error for each reference, prompt and 64-column assignment. `PhotoOrder.csv` gives the response and restoration errors in percent (panel B) and paired differences in agreement in percentage points (panel C). The panels use different comparisons. Figure 6 uses `figures/figure8.tsv` from the directory written by `paper.py --out`.
 
 The following paths start at the repository root. `A/` below stands for [followup/addon/reference/](../followup/addon/reference). `N` and `C` designate top-level keys in [native.json](reference/native.json) and [controlled.json](reference/controlled.json). Wildcards stand for a dataset, layout, prompt or reference. To recreate the data for a figure, use its named records and the corresponding workflow. Human-facing diagrams and the underlying human media are outside this release.
 
@@ -17,7 +17,8 @@ The following paths start at the repository root. `A/` below stands for [followu
 | Table III, response errors | `A/matrix_axes_*.csv`, `A/matrix_summary_*.csv` |
 | Table IV, calibrated directions | `C → span`, `C → span_test_*`, `A/calibration_*.csv` |
 | Table V, polarity agreement | `A/cross_sign.csv` |
-| Fig. 4, end-to-end VL comparisons | `N → effect_direct_* → intervals`. Inspect `distinct64` and `joint64` in the exported `native.csv`. [Reconstruct the intervals](README.md#independent-check-of-the-two-response-errors) from saved class logits on the compute host. |
+| Fig. 4, column sharing | [Four response paths](../sharing/README.md). Keep Q1, both references, both selection rules and all 12 points in penalty order. |
+| Fig. S1, original comparisons | `N → effect_direct_* → intervals`. Inspect `distinct64` and `joint64` in the exported `native.csv`. [Reconstruct the intervals](README.md#independent-check-of-the-two-response-errors) from saved class logits on the compute host. |
 | Fig. 5, matched image exchange | `N → exchange → rows` and `N → image_order → {polarity, neutrality} → restored_minus_original`. Rates pool both texts. Each interval uses 5,000 draws of photo pairs. See the [independent voting check](photo_check.py). |
 | Table VI, column counts | `N → effect_direct_joint_*` and `N → rollback_joint_*` for Q1. `random` uses one balanced permutation per reference and budget. |
 | Table VII, restoration lower bounds | `N → bound_joint_* → program → real`. Multiply by 100. Round lower bounds down and selected errors to nearest. The same bound holds if any single fraction of each update is retained across all posts. See the [small grid check](interpolation.py). The two `fixed_divisor_term` columns in `native.csv` omit the scale correction. They are diagnostics, not bounds on the normalized computation. |
@@ -27,19 +28,25 @@ The following paths start at the repository root. `A/` below stands for [followu
 | Companion tables | Source |
 |---|---|
 | S1–S4 | `C → illustration`, [base data audits](../reference), `C → span`, `C → span_test_*` |
-| S5–S8 | `A/matrix_*.csv`, `A/timing_*.csv`, [base comparisons](../reference/withdrawal), `C → fold_bridge` |
+| S5–S6, S8 | `A/matrix_*.csv`, `A/timing_*.csv`, [base comparisons](../reference/withdrawal), `C → fold_bridge` |
+| S7 | `reference/withdrawal/<model>/margins.csv`, state `dedicated_ridge`, stratum `all`, one row per axis. Use the same eight model directories as S44. |
 | S9–S12 | `A/search_*.csv`, `A/attribution_*.csv`, `A/vocab_*.csv` |
 | S13–S18 | [Disjoint assignments](../followup/pairs/reference), [transfers and location](../followup/transfer/first), [fold and text checks](../followup/transfer/extra0) |
-| S19–S21 | `A/cross_sign.csv`, `A/anchor_*.csv`, [earlier signed contrasts](../reference/withdrawal) |
-| S22–S26 | [CREMA-D interventions](../reference/withdrawal/crema), `A/nominal_*.csv`, `A/interaction_*.csv` |
+| S19 | [Human votes](../reference/support/human.csv) and [randomization](../reference/support/cue_randomization.csv) |
+| S20 | `A/cross_sign.csv` and `A/anchor_*.csv` |
+| S21 | `reference/withdrawal/{sims2_group5,sims2_new5}/cv_cues.csv`, pooled rows with the opposite text sign. |
+| S22 | [CREMA-D held-out interventions](../reference/matched/crema/primary.csv) |
+| S23 | `reference/matched/{sims2,meld,crema}/repair_pairs.csv`, sd4 and swap comparisons of VP with removeV. |
+| S24–S26 | `A/nominal_*.csv`, `A/interaction_*.csv` |
 | S27 | `C → sequence-sims2`, `C → sequence-sims2_group5` and `C → temporal`. Fold confusion matrices are pooled within seed before scores are averaged over seeds. LoRA uses [standard-split scores](../reference/controls/sims2/neural_seeds.csv), [disjoint scores](../reference/controls/sims2/fold_seeds.csv) and `lora_folds` in [replication.json](reference/replication.json). The repeated sequence fit uses `sequence_repeat` and `prediction_comparison` in [replication.json](reference/replication.json). |
 | S28–S31 | `N → fit_*`, `bound_*`, `effect_direct_*`, `rollback_*` |
 | S32–S36 | `N → effect_direct_joint_*`, `direction`, `vote_intervals`, `exchange`, `image_order`, `permissions_*`, `projection`, `captions`, `suffix_*`. Direct differences between layouts are in `layout_pairs → order` in [replication.json](reference/replication.json). |
 | S37–S41 | `A/prompt_*.csv`, [encoder controls](../reference/controls), `A/qtask_*.csv`, `A/qax_*.csv`, `A/qoff_*.csv`, `A/qfull.csv` |
 | S42–S43 | `C → qprompts`, `C → qplain`, `C → qgeneration` |
-| S44 | [Retokenization and shape controls](../reference/controls), `A/matrix_native_*.csv` |
+| S44 | `reference/matched/<model>/native_test.csv` for `sims2`, `meld`, `meld_distil`, `meld_electra`, `crema`, `crema_distil`, `crema_electra` and `crema_transfer`. |
+| S45–S48 (full S203–S206) | [Selection, refits, penultimate-layer edits and precision](../sharing/README.md). Run `python3 -B sharing/tables.py --out ../rwp-rows` for the printed values. |
 
-The cleanest numerical cross-checks are `python3 -B paper.py` and `python3 -B native/audit.py`. The [run guide](README.md) covers private model replay and discrepancy reports. In the aggregate records, a bound is stored as a fraction, whereas the main end-to-end errors and the entries exported by `native/audit.py` are percentages.
+Run `python3 -B sharing/audit.py` for the extension. The base checks are `python3 -B paper.py` and `python3 -B native/audit.py`. The [run guide](README.md) covers private model replay and discrepancy reports. In the aggregate records, a bound is stored as a fraction, whereas the main end-to-end errors and the entries exported by `native/audit.py` are percentages.
 
 ## Five-fold LoRA
 

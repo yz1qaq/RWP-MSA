@@ -4,7 +4,9 @@
 
 **When can one change to a sentiment score be undone without losing another?** The controlled experiment writes a fixed sentiment rule into existing feed-forward units of pretrained encoders. The native experiment changes selected columns in Qwen3-VL to approximate the effects of replacing or omitting an image. Both keep the pretrained model outside backpropagation.
 
-**v1.3.0** adds [native column edits](native/code/fit.py), a [bound over all subsets](native/code/bound.py), [full BF16 inference](native/code/forward.py), [paired image exchanges](native/code/exchange.py), [text decoder generation](native/code/qprobe.py) and [temporal comparisons](native/code/temporal.py). It keeps the [earlier calibration, layout and transfer controls](followup/README.md). The controlled classifier uses supervised fits and additional speech and vision projections. Separately trained comparisons use gradients.
+**v1.4.0** adds [column sharing and replay](sharing/README.md). The 48 measured programs cover two selection procedures, two image references and ten intermediate penalties per path. Additional controls vary the test groups, edit location and arithmetic. The [v1.3.0 release](https://github.com/yz1qaq/RWP-MSA/releases/tag/v1.3.0) remains available.
+
+The base workflow includes [native column edits](native/code/fit.py), a [bound over all subsets](native/code/bound.py), [full BF16 inference](native/code/forward.py), [paired image exchanges](native/code/exchange.py), [text decoder generation](native/code/qprobe.py) and [temporal comparisons](native/code/temporal.py). It keeps the [earlier calibration, layout and transfer controls](followup/README.md). The controlled classifier uses supervised fits and additional speech and vision projections. Separately trained comparisons use gradients.
 
 The [repeated-fit comparison](native/results.md#repeatability) records variation in the trained sequence control. A strict model replay reports those differences even when the aggregate-only checks pass.
 
@@ -13,29 +15,33 @@ The [repeated-fit comparison](native/results.md#repeatability) records variation
 Use standard Python 3.10+ without `-O`. After cloning, the following checks work offline with no dataset, model, API account or extra Python package. The output directory must be new. Omit `--out` for a read-only check.
 
 ```bash
-git clone --branch v1.3.0 https://github.com/yz1qaq/RWP-MSA.git
+git clone --branch v1.4.0 https://github.com/yz1qaq/RWP-MSA.git
 cd RWP-MSA
 python3 -B paper.py --out ../rwp-report
 python3 -B native/article.py --out ../rwp-article
 python3 -B native/figure_data.py --out ../rwp-plots
 python3 -B native/audit.py --out ../rwp-native-report
+python3 -B sharing/audit.py
+python3 -B sharing/tables.py --out ../rwp-rows
 python3 -B -m unittest discover -s tests
 ```
 
 [Export the article tables](native/article.py) to compare the rounded values. Table II has separate CSV files for its two panels. [The map](native/results.md) identifies which rows are recomputed and which reuse archived measurements.
 
-[Plot data](native/figure_data.py) gives all 32 point estimates and paired intervals in Figures 4 and 5. Figure 6 reuses `rwp-report/figures/figure8.tsv`, which keeps its original filename.
+[Plot data](native/figure_data.py) gives all 32 point estimates and paired intervals in Figure 5 and companion Figure S1. [Figure 4](sharing/data/paths.csv) uses 48 measured settings and a [standalone plotting script](sharing/figure.py). Figure 6 reuses `rwp-report/figures/figure8.tsv`, which keeps its original filename.
 
 The [controlled audit](paper.py) reconstructs the encoder comparisons. The [native audit](native/audit.py) checks the new results and exports `native.csv`, including model conditions, restoration errors, intervals and lower bounds. The [small example](examples/pairs.py) uses synthetic inputs.
 
 ### What the measurements mean
 
-| 4,088 Qwen3-VL posts, Q1 | Fit error | Worst restoration by copying | Worst restoration by coefficient rewrite |
+| 4,088 Qwen3-VL posts, Q1, alternating OMP | Fit error | Worst restoration by copying | Worst restoration by coefficient rewrite |
 |---|---:|---:|---:|
 | Gray, separate | 53.22% | 2.49% | — |
 | Gray, joint | 52.55% | 19.18% | 2.45% |
 | No image, separate | 71.93% | 3.21% | — |
 | No image, joint | 70.93% | 20.24% | 3.20% |
+
+Writing one contrast per column permits exact restoration with a fixed normalization divisor and exact arithmetic. The measured question is how this constraint affects fit to an image intervention. For gray replacement, the fit gap is 0.66 points with alternating selection and 3.67 points with simultaneous selection and its assignment rule. Differences use unrounded scores. Low restoration error alone cannot establish fidelity to an image change or locate a visual mechanism in the unedited model.
 
 Within each reference the two programs modify the same 64 columns. Fit error is relative to the input intervention. Restoration error is relative to the change actually written. The last column uses both coefficients to rebuild new weights. A dash means the control was run only for the joint fit.
 

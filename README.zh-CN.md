@@ -4,7 +4,9 @@
 
 **能否只恢复一项情感分数，同时保留另一项变化？** 受控实验将已知情感规则写入预训练编码器的前馈单元。原生图文实验改写 Qwen3-VL 末层的已有输出列，拟合替换或移除图像引起的两项分数变化。两条路线均无需对预训练模型反向传播。
 
-**v1.3.0** 新增[原生列编辑](native/code/fit.py)、[全部列子集的下界](native/code/bound.py)、[完整 BF16 前向](native/code/forward.py)、[固定文字换图](native/code/exchange.py)、[文本解码器生成](native/code/qprobe.py)和[时序分类对照](native/code/temporal.py)，并保留[解析校准、布局、转移与门控实验](followup/README.md)。受控规则使用监督拟合和额外的音视频输入投影。单独训练的比较方法使用梯度。
+**v1.4.0** 增加[列共享实验与复现流程](sharing/README.zh-CN.md)。48 个已评估的程序覆盖两种选列流程、两种图像参照和十个中间惩罚。另有按重复组划分的五折重拟合、前一层编辑及计算精度对照。旧版本保留在 [v1.3.0](https://github.com/yz1qaq/RWP-MSA/releases/tag/v1.3.0)。
+
+基础流程包含[原生列编辑](native/code/fit.py)、[全部列子集的下界](native/code/bound.py)、[完整 BF16 前向](native/code/forward.py)、[固定文字换图](native/code/exchange.py)、[文本解码器生成](native/code/qprobe.py)和[时序分类对照](native/code/temporal.py)，并保留[解析校准、布局、转移与门控实验](followup/README.md)。受控规则使用监督拟合和额外的音视频输入投影。单独训练的比较方法使用梯度。
 
 [重复训练对比](native/results.md#repeatability)记录了时序对照的波动。即使离线汇总核验通过，重新训练后的逐字段严格核验仍可能报告差异。
 
@@ -13,29 +15,33 @@
 使用标准 Python 3.10 或以上版本，保留断言。下载仓库后，以下检查可离线完成，无需数据集、模型、API 或其他 Python 包。要保存报告，请指定一个尚不存在的仓库外目录。去掉 `--out` 即可只读检查。
 
 ```bash
-git clone --branch v1.3.0 https://github.com/yz1qaq/RWP-MSA.git
+git clone --branch v1.4.0 https://github.com/yz1qaq/RWP-MSA.git
 cd RWP-MSA
 python3 -B paper.py --out ../rwp-report
 python3 -B native/article.py --out ../rwp-article
 python3 -B native/figure_data.py --out ../rwp-plots
 python3 -B native/audit.py --out ../rwp-native-report
+python3 -B sharing/audit.py
+python3 -B sharing/tables.py --out ../rwp-rows
 python3 -B -m unittest discover -s tests
 ```
 
 [正文表格导出](native/article.py)按展示精度生成九张表的 CSV。表 II 的两个分表分别导出。[来源说明](native/results.md)区分了重算结果和既有记录。
 
-[图文实验数据](native/figure_data.py)导出图 4 和图 5 的 32 个点估计及区间。图 6 复用早期版本的 `rwp-report/figures/figure8.tsv`，保留旧文件名。
+[图文实验数据](native/figure_data.py)导出图 5 与补充图 S1 的 32 个点估计及区间。[图 4 的 48 个实测点](sharing/data/paths.csv)可用[绘图脚本](sharing/figure.py)单独生成。图 6 复用早期版本的 `rwp-report/figures/figure8.tsv`，保留旧文件名。
 
 [受控实验核验](paper.py)从汇总记录重算编码器比较。[新增实验核验](native/audit.py)检查新结果并导出 `native.csv`，含实验条件、恢复误差、区间和下界。[单元示例](examples/pairs.py)使用合成输入。
 
 ### 如何读结果
 
-| Qwen3-VL，4,088 条，Q1 | 拟合误差 | 整列复制的较大恢复误差 | 系数重建的较大恢复误差 |
+| Qwen3-VL，4,088 条，Q1，交替 OMP | 拟合误差 | 整列复制的较大恢复误差 | 系数重建的较大恢复误差 |
 |---|---:|---:|---:|
 | 灰图，分列 | 53.22% | 2.49% | — |
 | 灰图，联合 | 52.55% | 19.18% | 2.45% |
 | 无图，分列 | 71.93% | 3.21% | — |
 | 无图，联合 | 70.93% | 20.24% | 3.20% |
+
+单轴写入在固定归一化除数和精确算术下可按设计恢复。实测问题是这种限制对拟合输入干预的代价。灰图参照下，交替选列时的差距为 0.66 个百分点，改用同时选列和对应的分配规则后为 3.67 个百分点。差值由未舍入误差计算。低恢复误差本身不能证明编辑复现了图像变化，也不能确定原模型中的视觉机制。
 
 同一参照下两种方案使用相同的 64 列。拟合误差以输入干预为尺度，恢复误差以实际写入的变化为尺度。末列允许保留系数并重建权重，只在联合拟合中运行。
 

@@ -4,7 +4,7 @@
 
 **Follow-up templates.** The [template code](../followup/addon/code/templates8.py) contains the additional prompt conditions. See [the experimental plan](../followup/addon/design.md) for their roles. Task suffixes are distinct from research instructions.
 
-## Image–text and decoder prompts in v1.3.0
+## Image–text and decoder prompts in v1.3.0 and v1.4.0
 
 [Runtime prompts](../native/protocol/prompts.json) preserves the two English question prefixes, the image description instruction and the five Chinese suffixes. The strings are extracted from the released programs. They contain no example text or images. Access to an authoring assistant is unnecessary for evaluation.
 
