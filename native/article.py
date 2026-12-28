@@ -1,4 +1,4 @@
-"""Export the rounded evidence in the article's nine tables. Offline, standard library only."""
+"""Export the rounded evidence in the article's eleven tables. Offline, standard library only."""
 
 import argparse
 import csv
@@ -123,7 +123,7 @@ def performance(c):
 
 
 def prior_tables():
-    """Keep published rounding. Separate the two panels of II and mark inapplicable cells in VIII."""
+    """Keep published rounding. Separate the two panels of II and mark inapplicable cells in X."""
     folds = table("IX")
     assert folds[3][:3] == ["VP", "D", "M"]
     layout = folds[4:]
@@ -147,7 +147,7 @@ def prior_tables():
         ),
         "IIb": (["data", "dedicated", "mixed", "mixed_minus_dedicated [ci]"], layout),
         "V": (["split", "pair", "hits/n", "rate", "permutation", "p"], votes),
-        "VIII": (
+        "X": (
             [
                 "method",
                 *(
@@ -158,7 +158,7 @@ def prior_tables():
             ],
             methods,
         ),
-        "IX": (
+        "XI": (
             ["data", "fp32_f1/acc", "fp32_E12", "bf16_f1/acc", "bf16_E12", "bf16_E14"],
             table("XII"),
         ),
@@ -166,7 +166,7 @@ def prior_tables():
 
 
 def vision(d):
-    """Full-model BF16 results for VI. Real-arithmetic, fixed-state bounds for VII."""
+    """Full-model BF16 results for VI. Real-arithmetic, fixed-state bounds for VIII."""
     budget, bounds = [], []
     for key, name in (("gray", "Gray"), ("noimage", "No image")):
         a = d["effect_direct_joint_" + key]
@@ -203,7 +203,38 @@ def vision(d):
             ],
             budget,
         ),
-        "VII": (["reference", "fit", "bound_P", "mask_P", "bound_N", "mask_N"], bounds),
+        "VIII": (["reference", "fit", "bound_P", "mask_P", "bound_N", "mask_N"], bounds),
+    }
+
+
+def additional_tables(d):
+    """VII pools five refits. IX instead uses the original split and reference changes."""
+    sys.path.insert(0, str(ROOT))
+    try:
+        from sharing.tables import article_rows
+    finally:
+        sys.path.pop(0)
+    refits, hybrids = article_rows()
+    for (ref, arm), pair in hybrids.items():
+        key = "distinct64" if arm == "separate" else "joint64"
+        record = d["effect_direct_joint_" + ref]["rows"][key]
+        if pair != [f2(record["hybrid_0"]), f2(record["hybrid_1"])]:
+            raise ValueError(f"Common target mismatch for {ref} {arm}")
+    names = {"gray": "Gray", "noimage": "No image"}
+    selectors = {"alt": "Alt.", "somp": "SOMP"}
+    columns = [
+        f"{arm}_{metric}" for arm in ("separate", "cap5", "cap10", "joint")
+        for metric in ("fit", "worst")
+    ]
+    return {
+        "VII": (
+            ["reference", "selection", *columns],
+            [[names[ref], selectors[sel], *v] for (ref, sel), v in refits.items()],
+        ),
+        "IX": (
+            ["reference", "program", "hybrid_P", "hybrid_N"],
+            [[names[ref], arm.capitalize(), *v] for (ref, arm), v in hybrids.items()],
+        ),
     }
 
 
@@ -227,7 +258,7 @@ def export(dest):
     )
     audit.check_controlled(c)
     audit.check_native(d)
-    tables = {**performance(c), **prior_tables(), **vision(d)}
+    tables = {**performance(c), **prior_tables(), **vision(d), **additional_tables(d)}
     expected = {
         "I": 4,
         "IIa": 3,
@@ -237,8 +268,10 @@ def export(dest):
         "V": 6,
         "VI": 6,
         "VII": 4,
-        "VIII": 8,
+        "VIII": 4,
         "IX": 4,
+        "X": 8,
+        "XI": 4,
     }
     assert set(tables) == set(expected)
     dest.mkdir(mode=0o700)

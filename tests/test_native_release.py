@@ -309,18 +309,34 @@ class Driver(unittest.TestCase):
             dest = Path(tmp) / "article"
             with contextlib.redirect_stdout(io.StringIO()):
                 article.export(dest)
-            self.assertEqual(len(list(dest.glob("*.csv"))), 10)
+            self.assertEqual(len(list(dest.glob("*.csv"))), 12)
             self.assertIn("1.05,8,5,9", (dest / "IV.csv").read_text())
             self.assertIn(
                 "Gray,64,53.22,2.49,52.55,19.18,", (dest / "VI.csv").read_text()
             )
             self.assertIn(
-                "Gray,Joint,15.61,19.07,15.83,19.08", (dest / "VII.csv").read_text()
+                "Gray,Joint,15.61,19.07,15.83,19.08", (dest / "VIII.csv").read_text()
             )
-            self.assertEqual((dest / "VIII.csv").read_text().count(",--,"), 3)
+            self.assertEqual((dest / "X.csv").read_text().count(",--,"), 3)
+            self.assertIn(
+                "Gray,SOMP,54.65,2.44,54.22,3.45,53.72,6.32,51.25,29.33",
+                (dest / "VII.csv").read_text(),
+            )
+            self.assertEqual((dest / "IX.csv").read_text().splitlines()[1:], [
+                "Gray,Separate,26.76,46.07",
+                "Gray,Joint,31.11,48.60",
+                "No image,Separate,46.42,54.95",
+                "No image,Joint,47.94,56.71",
+            ])
             for bad in (dest, FOLDER / "unexpected"):
                 with self.assertRaises(ValueError):
                     article.export(bad)
+
+    def test_mismatch_in_reference_target(self):
+        data = json.loads((FOLDER / "reference/native.json").read_text())
+        data["effect_direct_joint_gray"]["rows"]["distinct64"]["hybrid_0"] += 1
+        with self.assertRaisesRegex(ValueError, "Common target mismatch"):
+            article.additional_tables(data)
 
     def test_native_plot_points(self):
         with tempfile.TemporaryDirectory() as tmp:

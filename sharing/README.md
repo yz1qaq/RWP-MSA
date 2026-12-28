@@ -2,7 +2,7 @@
 
 [中文](README.zh-CN.md) · [Manuscript index](../native/results.md) · [Base inference](../native/README.md)
 
-This directory accompanies the revised Figure 4 and the four tables added to the companion. It uses the original Qwen3-VL-8B-Instruct scores for MVSA-Multiple. All fits here use Q1. The changes are exploratory analyses of a corpus examined earlier. Human sentiment votes play no part in fitting or selecting a program.
+This directory accompanies Figure 4, article Tables VII and IX, and companion Tables S45–S48. It uses the original Qwen3-VL-8B-Instruct scores for MVSA-Multiple. All fits here use Q1. The changes are exploratory analyses of a corpus examined earlier. Human sentiment votes play no part in fitting or selecting a program.
 
 ## Check a release without model files
 
@@ -21,10 +21,13 @@ The auditor checks 2,560 aggregate rows, including keys, denominators, endpoint 
 |---|---|---|
 | Fig. 4 | [paths.csv](data/paths.csv) | Four paths of 12 measured programs on the original 4,088 test posts. Horizontal axis is the larger restoration error, vertical axis is fit error. |
 | S45 · full S203 | [pairs.csv](data/pairs.csv) | Joint minus separate on the same columns within each procedure. Differences of unrounded estimates in percentage points. |
-| S46 · full S204 | [pooled.csv](data/pooled.csv) | Each post held out once. Aggregate errors are ratios computed after pooling. |
+| VII · S46 · full S204 | [pooled.csv](data/pooled.csv) | Each post held out once. Aggregate errors are ratios computed after pooling. |
+| IX · S32 · full S196 | [paths.csv](data/paths.csv) | Q1, 64 columns, alternating OMP on 4,088 original test posts. Use both endpoints and both references. |
 | S47 · full S205 | [early.csv](data/early.csv) | Eight penultimate-layer edits, original split, Q1. |
 | S48 · full S206 | [precision.csv](data/precision.csv) | Alternating OMP. Precision varies for the same stored edits and masks. The paper prints four of the six settings. |
 | Selection and checks | [candidates](data/candidates.csv), [policies](data/policies.csv), [folds](data/folds.csv), [validation](data/validation.csv) | 240 refits, 40 validation choices, 20 fold-level joint-minus-separate comparisons and 2,160 checks of the replay arithmetic. |
+
+The five row files per language include `refit-rows.tex` and `hybrid-rows.tex`. For Table VII, fit and the larger of the two restoration errors are recomputed on pooled held-out predictions. Within each fold, the 5% and 10% limits govern selection on validation groups. Training sets overlap. For Table IX, Hybrid P retains original polarity and requires measured reference neutrality. Hybrid N reverses their roles. Each axis uses the RMS change from the actual image intervention. The target and scale differ from the edit-relative errors in Table VI.
 
 The original 64-column Q1/Q2 plot is now Fig. S1 (full Fig. S9). Its interval data still come from [native/figure_data.py](../native/figure_data.py).
 

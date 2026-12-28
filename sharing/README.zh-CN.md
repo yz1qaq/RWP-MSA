@@ -2,7 +2,7 @@
 
 [English](README.md) · [论文图表索引](../native/results.md) · [原生模型复跑](../native/README.zh-CN.md)
 
-这里提供正文图 4 和新增四张补充表的复现材料。所有拟合均使用 Qwen3-VL-8B-Instruct、MVSA-Multiple 和原始问题 Q1。语料此前已经分析过，因此选列与折外对照属于探索性研究。列选择与系数拟合均未使用人工情感投票。
+这里提供正文图 4、表 VII、表 IX 和补充表 S45 至 S48 的复现材料。所有拟合均使用 Qwen3-VL-8B-Instruct、MVSA-Multiple 和原始问题 Q1。语料此前已经分析过，因此选列与折外对照属于探索性研究。列选择与系数拟合均未使用人工情感投票。
 
 ## 无需模型的核验
 
@@ -21,10 +21,13 @@ python3 -B sharing/replay.py --plan
 |---|---|---|
 | 图 4 | [paths.csv](data/paths.csv) | 原始 4,088 条测试帖子，四条路径各 12 个实测点。横轴为两项恢复误差中的较大值，纵轴为拟合误差。 |
 | 表 S45，完整版 S203 | [pairs.csv](data/pairs.csv) | 同一选列流程内，在相同列上计算联合减分列的未舍入差值，单位为百分点。 |
-| 表 S46，完整版 S204 | [pooled.csv](data/pooled.csv) | 每条帖子作为测试样本一次，在合并预测上重算误差。 |
+| 表 VII，S46，完整版 S204 | [pooled.csv](data/pooled.csv) | 每条帖子作为测试样本一次，在合并预测上重算误差。 |
+| 表 IX，S32，完整版 S196 | [paths.csv](data/paths.csv) | 原划分 4,088 条测试帖子，Q1、交替 OMP、64 列。取两种参照下的分列和联合端点。 |
 | 表 S47，完整版 S205 | [early.csv](data/early.csv) | 原始划分中倒数第二层的 8 组编辑。 |
 | 表 S48，完整版 S206 | [precision.csv](data/precision.csv) | 交替 OMP 的编辑和掩码固定，改变计算精度。论文展示六种设置中的四种。 |
 | 选取与检查 | [候选](data/candidates.csv)、[决策](data/policies.csv)、[逐折差异](data/folds.csv)、[数值核验](data/validation.csv) | 240 组候选、40 次验证集选择、20 对逐折差值，以及 2,160 组数值核验记录。 |
+
+每种语言导出五份表体，其中 `refit-rows.tex` 对应表 VII，`hybrid-rows.tex` 对应表 IX。表 VII 先合并折外预测，再重算拟合误差和两轴恢复误差的较大值。5% 和 10% 限值按折用于验证集选择，训练集有重叠。表 IX 的混合极性目标保留原始极性，中性取自参照输入。混合中性目标交换两轴的角色。各轴按对应的实际输入变化的均方根归一化。与表 VI 相比，保留的目标和归一化尺度都发生了变化。
 
 原来的 Q1 与 Q2 比较在图 S1，完整版为图 S9。点估计及区间仍由 [native/figure_data.py](../native/figure_data.py) 导出。
 

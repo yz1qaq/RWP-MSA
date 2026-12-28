@@ -4,6 +4,8 @@
 
 **能否只恢复一项情感分数，同时保留另一项变化？** 受控实验将已知情感规则写入预训练编码器的前馈单元。原生图文实验改写 Qwen3-VL 末层的已有输出列，拟合替换或移除图像引起的两项分数变化。两条路线均无需对预训练模型反向传播。
 
+**v1.5.0** 导出全部 11 张正文表。新增的[表 VII 和表 IX](native/results.md)分别报告按重复组重拟合的五折结果和两种写入程序在共同输入目标下的误差。两张表使用 [v1.4.0](https://github.com/yz1qaq/RWP-MSA/releases/tag/v1.4.0) 已有测量，原六幅图和九张表的数值均保留。
+
 **v1.4.0** 增加[列共享实验与复现流程](sharing/README.zh-CN.md)。48 个已评估的程序覆盖两种选列流程、两种图像参照和十个中间惩罚。另有按重复组划分的五折重拟合、前一层编辑及计算精度对照。旧版本保留在 [v1.3.0](https://github.com/yz1qaq/RWP-MSA/releases/tag/v1.3.0)。
 
 基础流程包含[原生列编辑](native/code/fit.py)、[全部列子集的下界](native/code/bound.py)、[完整 BF16 前向](native/code/forward.py)、[固定文字换图](native/code/exchange.py)、[文本解码器生成](native/code/qprobe.py)和[时序分类对照](native/code/temporal.py)，并保留[解析校准、布局、转移与门控实验](followup/README.md)。受控规则使用监督拟合和额外的音视频输入投影。单独训练的比较方法使用梯度。
@@ -15,7 +17,7 @@
 使用标准 Python 3.10 或以上版本，保留断言。下载仓库后，以下检查可离线完成，无需数据集、模型、API 或其他 Python 包。要保存报告，请指定一个尚不存在的仓库外目录。去掉 `--out` 即可只读检查。
 
 ```bash
-git clone --branch v1.4.0 https://github.com/yz1qaq/RWP-MSA.git
+git clone --branch v1.5.0 https://github.com/yz1qaq/RWP-MSA.git
 cd RWP-MSA
 python3 -B paper.py --out ../rwp-report
 python3 -B native/article.py --out ../rwp-article
@@ -26,7 +28,7 @@ python3 -B sharing/tables.py --out ../rwp-rows
 python3 -B -m unittest discover -s tests
 ```
 
-[正文表格导出](native/article.py)按展示精度生成九张表的 CSV。表 II 的两个分表分别导出。[来源说明](native/results.md)区分了重算结果和既有记录。
+[正文表格导出](native/article.py)按展示精度生成11 张表的 12 份 CSV。表 II 的两个分表分别导出。[来源说明](native/results.md)区分了重算结果和既有记录。
 
 [图文实验数据](native/figure_data.py)导出图 5 与补充图 S1 的 32 个点估计及区间。[图 4 的 48 个实测点](sharing/data/paths.csv)可用[绘图脚本](sharing/figure.py)单独生成。图 6 复用早期版本的 `rwp-report/figures/figure8.tsv`，保留旧文件名。
 

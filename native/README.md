@@ -6,7 +6,7 @@ Two experiments ask what an operator can undo by restoring complete units or col
 
 The [literal prompt record](protocol/prompts.json) and [input assembly notes](../docs/prompts.md) cover both native questions, photo descriptions and the Chinese decoder variants. The prompt test checks the released strings against the inference code without loading a model.
 
-For the 48 settings in Figure 4 and the last four companion tables, see [column sharing](../sharing/README.md). Run `python3 -B sharing/audit.py` for the aggregate check. For model replay, complete the native workflow below and keep the caches for the second stage.
+For Figure 4, Tables VII and IX and the last four companion tables, see [column sharing](../sharing/README.md). Run `python3 -B sharing/audit.py` for the aggregate check. For model replay, complete the native workflow below and keep the caches for the second stage.
 
 ## Offline checks
 

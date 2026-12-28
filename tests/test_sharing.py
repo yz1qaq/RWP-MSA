@@ -66,7 +66,7 @@ class SharingTests(unittest.TestCase):
             roots = [Path(tmp) / lang for lang in ("en", "zh")]
             for d in roots:
                 tables.export(d, d.name)
-                self.assertEqual(len(list(d.glob("*.tex"))), 4)
+                self.assertEqual(len(list(d.glob("*.tex"))), 5)
             for p in roots[0].glob("*.tex"):
 
                 def payload(f):
